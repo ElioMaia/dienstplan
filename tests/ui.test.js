@@ -159,11 +159,49 @@ test("an invalid selected shift blocks saving without discarding the edit", asyn
   assert.match(writes[0].csv, /08:00;09:00;;;1.00/);
 });
 
-test("print mode restores the original title and stylesheet after printing", (t) => {
-  const { get, window, set } = openPlanner(t);
+test("import and CSV download keep only the filename on Windows and macOS", async (t) => {
+  const { get, window, load, set } = openPlanner(t);
+  await load("C:\\fakepath\\Team Nord\\KW 03.csv", first);
+  assert.equal(get("exportFilename").value, "KW 03");
+
+  let download;
+  window.URL.createObjectURL = () => "blob:plan";
+  window.URL.revokeObjectURL = () => {};
+  window.HTMLAnchorElement.prototype.click = function () {
+    download = this.download;
+  };
+  set("exportFilename", "/Users/test/Pläne/KW 04.CSV");
+  assert.equal(get("exportFilename").value, "KW 04");
+  get("csvExportBtn").click();
+  assert.equal(download, "KW 04.csv");
+});
+
+test("Save As suggests a CSV filename without directories", async (t) => {
+  const { get, window } = openPlanner(t);
+  const file = {
+    name: "Team.csv",
+    text: async () => [header, first].join("\n"),
+  };
+  const input = get("csvFileInput");
+  Object.defineProperty(input, "files", { value: [file] });
+  input.dispatchEvent(new window.Event("change"));
+  await tick();
+  let suggestedName;
+  window.showSaveFilePicker = async (options) => {
+    suggestedName = options.suggestedName;
+    throw new window.DOMException("Cancelled", "AbortError");
+  };
+  get("exportFilename").value = "C:\\Pläne\\Team.KW03.csv";
+  get("saveBtn").click();
+  await tick();
+  assert.equal(suggestedName, "Team.KW03.csv");
+});
+
+test("print mode uses only the filename and restores the original title and stylesheet", (t) => {
+  const { get, window } = openPlanner(t);
   const title = window.document.title;
   let mode;
-  set("exportFilename", "Plan/03");
+  get("exportFilename").value = "/Users/test/Pläne/Plan-03.pdf";
   window.print = () => {
     mode = [window.document.title, get("printStyles").media];
     window.dispatchEvent(new window.Event("afterprint"));

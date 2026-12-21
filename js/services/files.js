@@ -4,7 +4,9 @@
   const types = [{ description: "CSV", accept: { "text/csv": [".csv"] } }];
 
   function baseName(name) {
-    return (name.trim() || "dienstplan").replace(/[\\/:*?"<>|]+/g, "-");
+    const filename = name.split(/[\\/]/).pop().trim();
+    const stem = filename.replace(/(?:\.(?:csv|pdf))+$/i, "").trim();
+    return (stem || "dienstplan").replace(/[:*?"<>|]+/g, "-");
   }
 
   function download(csv, name) {
@@ -44,7 +46,7 @@
         store.replace(data);
         importedHandle = handle;
         saveBtn.disabled = false;
-        exportFilename.value = file.name.replace(/\.csv$/i, "");
+        exportFilename.value = baseName(file.name);
         weekSelect.value = week;
         legendContent.replaceChildren(content);
         editor.reset(false);
@@ -111,6 +113,10 @@
       download(csv, name);
     }
 
+    exportFilename.addEventListener("change", () => {
+      if (exportFilename.value)
+        exportFilename.value = baseName(exportFilename.value);
+    });
     csvImportBtn.addEventListener("click", open);
     csvFileInput.addEventListener("change", () => {
       const file = csvFileInput.files[0];
