@@ -1,27 +1,6 @@
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { join } = require("node:path");
 const test = require("node:test");
-const { createContext, runInContext } = require("node:vm");
-
-function loadPlanner() {
-  class FileReader {
-    readAsText(file) {
-      this.result = file.text;
-      this.onload();
-    }
-  }
-
-  const context = createContext({ window: {}, FileReader });
-  for (const module of ["time", "break-rules", "csv", "week", "state", "import"]) {
-    const path = join(__dirname, "..", "js", `${module}.js`);
-    runInContext(readFileSync(path, "utf8"), context, { filename: path });
-  }
-  const planner = context.window.Dienstplan;
-  planner.Render = { renderTable() {} };
-  planner.Export = { syncLegendPrintState() {} };
-  return planner;
-}
+const loadPlanner = require("./planner");
 
 function importCsv(planner, csv) {
   planner.Import.processImportedFile({ name: "dienstplan.csv", text: csv }, {

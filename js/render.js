@@ -1,16 +1,10 @@
 (function (D) {
   "use strict";
 
-  const TARGET_WEEKLY_MINUTES = 39 * 60;
-  const TOLERANCE_MINUTES = 30;
-  const weekDays = D.Week.weekDays;
-  const { formatHours, formatHoursDecimal, formatHoursDecimalInput } = D.Time;
+  const { TARGET_WEEKLY_MINUTES, TOLERANCE_MINUTES, weekDays } = D.Config;
+  const { formatHours } = D.Time;
   const { formatEventTitle, escapeHtml } = D.Csv;
-  const {
-    DEFAULT_FULL_DAY_MINUTES,
-    calculateDayTotals,
-    isAbsenceEntry,
-  } = D.BreakRules;
+  const { calculateDayTotals, isAbsenceEntry } = D.BreakRules;
 
   function renderEventsRow(scheduleBody, allDayEvents) {
     const eventsRow = document.createElement("tr");
@@ -61,24 +55,13 @@
     scheduleBody.appendChild(eventsRow);
   }
 
-  function renderEntryCell(cell, entries) {
-    const {
-      netMinutes,
-      hasBreak,
-      shiftMinutes,
-      hasCountableEntry,
-      breakEntries,
-      breakDeductionEntries,
-    } = calculateDayTotals(entries);
-
-    entries.forEach((entry, index) => {
+  function renderEntryCell(cell, segments) {
+    segments.forEach(({ entry, netMinutes, showBreak }, index) => {
       const line = document.createElement("div");
       line.className = "entry-line d-flex align-items-center flex-wrap";
       line.setAttribute("data-entry-index", String(index));
 
       if (isAbsenceEntry(entry)) {
-        const absenceMinutes =
-          entry.absenceMinutes || DEFAULT_FULL_DAY_MINUTES;
         const label = document.createElement("span");
         label.className = "fw-semibold";
         label.textContent = entry.type;
@@ -86,7 +69,7 @@
 
         const duration = document.createElement("span");
         duration.className = "text-muted duration-text";
-        duration.textContent = ` (${formatHours(absenceMinutes)})`;
+        duration.textContent = ` (${formatHours(netMinutes)})`;
         line.appendChild(duration);
       } else {
         const hasTimes = entry.startTime && entry.endTime;
@@ -96,25 +79,9 @@
           timeRange.textContent = `${entry.startTime}–${entry.endTime}`;
           line.appendChild(timeRange);
 
-          const entryMinutes = D.Time.calculateDurationMinutes(
-            entry.startTime,
-            entry.endTime,
-          );
           const duration = document.createElement("span");
           duration.className = "text-muted duration-text";
-          const isSingleShiftEntry =
-            entries.length === 1 && !isAbsenceEntry(entries[0]);
-          let displayMinutes = isSingleShiftEntry
-            ? shiftMinutes
-            : entryMinutes;
-          if (
-            !isSingleShiftEntry &&
-            hasBreak &&
-            breakDeductionEntries.has(entry)
-          ) {
-            displayMinutes = Math.max(0, entryMinutes - 30);
-          }
-          duration.textContent = ` (${formatHours(displayMinutes)})`;
+          duration.textContent = ` (${formatHours(netMinutes)})`;
           line.appendChild(duration);
         }
 
@@ -127,10 +94,7 @@
       }
 
       cell.appendChild(line);
-      if (
-        hasBreak &&
-        breakEntries.has(entry)
-      ) {
+      if (showBreak) {
         const breakNote = document.createElement("div");
         breakNote.className = "text-muted small";
         breakNote.textContent = "Pause";
@@ -138,7 +102,7 @@
       }
     });
 
-    if (entries.some((entry) => !isAbsenceEntry(entry))) {
+    if (segments.some(({ entry }) => !isAbsenceEntry(entry))) {
       const addButton = document.createElement("button");
       addButton.type = "button";
       addButton.className = "entry-add-btn";
@@ -178,13 +142,13 @@
         placeholder.textContent = "—";
         cell.appendChild(placeholder);
       } else {
-        const { netMinutes, hasCountableEntry } = calculateDayTotals(entries);
+        const { segments, netMinutes, hasCountableEntry } = calculateDayTotals(entries);
         if (!hasCountableEntry) {
           memberEligible = false;
         }
         memberMinutes += netMinutes;
 
-        renderEntryCell(cell, entries);
+        renderEntryCell(cell, segments);
       }
 
       row.appendChild(cell);

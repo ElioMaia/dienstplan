@@ -104,7 +104,7 @@
             }
             const absenceMinutes =
               D.State.parseHoursToMinutes(hoursValue) ||
-              D.BreakRules.DEFAULT_FULL_DAY_MINUTES;
+              D.Config.DEFAULT_FULL_DAY_MINUTES;
             if (!member) {
               return;
             }

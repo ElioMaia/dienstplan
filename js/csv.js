@@ -177,40 +177,8 @@
         if (!entry || entry.length === 0) {
           return;
         }
-        const {
-          netMinutes,
-          hasBreak,
-          breakDeductionEntries,
-        } = D.BreakRules.calculateDayTotals(entry);
-        entry.forEach((segment) => {
-          if (D.BreakRules.isAbsenceEntry(segment)) {
-            const absenceMinutes =
-              segment.absenceMinutes || D.BreakRules.DEFAULT_FULL_DAY_MINUTES;
-            rows.push([
-              segment.type,
-              member,
-              day,
-              "",
-              "",
-              "",
-              "",
-              D.Time.formatHoursDecimal(absenceMinutes),
-            ]);
-            return;
-          }
-          const hasTimes = segment.startTime && segment.endTime;
-          const minutes = D.Time.calculateDurationMinutes(
-            segment.startTime,
-            segment.endTime,
-          );
-          let exportMinutes = entry.length === 1 ? netMinutes : minutes;
-          if (
-            hasBreak &&
-            breakDeductionEntries.has(segment) &&
-            entry.length > 1
-          ) {
-            exportMinutes = Math.max(0, minutes - 30);
-          }
+        const { segments } = D.BreakRules.calculateDayTotals(entry);
+        segments.forEach(({ entry: segment, netMinutes }) => {
           rows.push([
             segment.type || "Dienst",
             member,
@@ -219,7 +187,7 @@
             segment.endTime,
             segment.location || "",
             "",
-            hasTimes ? D.Time.formatHoursDecimal(exportMinutes) : "",
+            netMinutes === null ? "" : D.Time.formatHoursDecimal(netMinutes),
           ]);
         });
       });

@@ -63,7 +63,7 @@
 
   const { weekDays, absenceTypes } = {
     weekDays: D.Week.weekDays,
-    absenceTypes: D.BreakRules.absenceTypes,
+    absenceTypes: D.Config.absenceTypes,
   };
 
   const State = D.State;
@@ -87,7 +87,7 @@
     locationInput.value = "";
     eventTitleInput.value = "";
     entryTypeSelect.value = "Dienst";
-    absenceHoursInput.value = "7,8";
+    absenceHoursInput.value = D.Time.formatHoursDecimalInput(D.Config.DEFAULT_FULL_DAY_MINUTES);
     allDayEventToggle.checked = false;
     allDaysToggle.checked = false;
     allDaysToggle.disabled = false;
@@ -150,7 +150,7 @@
 
     if (
       !isAllDayEvent &&
-      !absenceTypes.has(entryType) &&
+      !absenceTypes.includes(entryType) &&
       startTime &&
       endTime
     ) {
@@ -183,9 +183,9 @@
         return;
       }
       targetDays.forEach((targetDay) => {
-        if (absenceTypes.has(entryType)) {
+        if (absenceTypes.includes(entryType)) {
           const resolvedAbsenceMinutes =
-            absenceMinutes || D.BreakRules.DEFAULT_FULL_DAY_MINUTES;
+            absenceMinutes || D.Config.DEFAULT_FULL_DAY_MINUTES;
           State.addEntry({
             member,
             day: targetDay,
@@ -529,7 +529,7 @@
         endTimeInput.value = entry.endTime || "";
         locationInput.value = entry.location || "";
         absenceHoursInput.value = D.Time.formatHoursDecimalInput(
-          entry.absenceMinutes || D.BreakRules.DEFAULT_FULL_DAY_MINUTES,
+          entry.absenceMinutes || D.Config.DEFAULT_FULL_DAY_MINUTES,
         );
         State.entryEditState.member = member;
         State.entryEditState.day = day;
@@ -543,7 +543,7 @@
       endTimeInput.value = "";
       locationInput.value = "";
       entryTypeSelect.value = "Dienst";
-      absenceHoursInput.value = "7,8";
+      absenceHoursInput.value = D.Time.formatHoursDecimalInput(D.Config.DEFAULT_FULL_DAY_MINUTES);
       allDaysToggle.disabled = false;
       State.resetEntryEditState();
       Form.updateEntryTypeMode(els);
@@ -552,7 +552,7 @@
       return;
     }
     updateDeleteBtn();
-    if (absenceTypes.has(entryTypeSelect.value)) {
+    if (absenceTypes.includes(entryTypeSelect.value)) {
       entryTypeSelect.focus();
     } else {
       startTimeInput.focus();
@@ -584,12 +584,12 @@
   entryTypeSelect.addEventListener("change", () => {
     Form.updateEntryTypeMode(els);
     Form.updateSubmitButtonText(submitBtn, allDayEventToggle, entryTypeSelect);
-    if (absenceTypes.has(entryTypeSelect.value)) {
+    if (absenceTypes.includes(entryTypeSelect.value)) {
       startTimeInput.value = "";
       endTimeInput.value = "";
       locationInput.value = "";
       if (!absenceHoursInput.value) {
-        absenceHoursInput.value = "7,8";
+        absenceHoursInput.value = D.Time.formatHoursDecimalInput(D.Config.DEFAULT_FULL_DAY_MINUTES);
       }
     }
   });
@@ -601,13 +601,13 @@
     if (!startTimeInput.value || endTimeInput.value) {
       return;
     }
-    if (absenceTypes.has(entryTypeSelect.value) || allDayEventToggle.checked) {
+    if (absenceTypes.includes(entryTypeSelect.value) || allDayEventToggle.checked) {
       return;
     }
     const start = D.Time.parseTimeToMinutes(startTimeInput.value);
     if (start === null) return;
-    const breakMinutes = 30;
-    const endMinutes = start + D.BreakRules.DEFAULT_FULL_DAY_MINUTES + breakMinutes;
+    const breakMinutes = D.Config.BREAK_DURATION_MINUTES;
+    const endMinutes = start + D.Config.DEFAULT_FULL_DAY_MINUTES + breakMinutes;
     endTimeInput.value = D.Time.formatTimeFromMinutes(endMinutes);
   });
 

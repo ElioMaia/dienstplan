@@ -11,7 +11,7 @@
     els.locationInput.value = "";
     els.eventTitleInput.value = "";
     els.entryTypeSelect.value = "Dienst";
-    els.absenceHoursInput.value = "7,8";
+    els.absenceHoursInput.value = D.Time.formatHoursDecimalInput(D.Config.DEFAULT_FULL_DAY_MINUTES);
     els.allDayEventToggle.checked = false;
     els.allDaysToggle.checked = false;
     els.allDaysToggle.disabled = false;
@@ -39,7 +39,7 @@
 
   function updateEntryTypeMode(els) {
     const isEvent = els.allDayEventToggle.checked;
-    const isAbsence = D.BreakRules.absenceTypes.has(els.entryTypeSelect.value);
+    const isAbsence = D.Config.absenceTypes.includes(els.entryTypeSelect.value);
     if (isEvent) {
       els.entryTypeSelect.disabled = true;
       els.locationInput.disabled = true;

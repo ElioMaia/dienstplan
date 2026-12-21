@@ -1,32 +1,18 @@
 (function (D) {
   "use strict";
 
-  const weekDays = [
-    "Montag",
-    "Dienstag",
-    "Mittwoch",
-    "Donnerstag",
-    "Freitag",
-  ];
+  const { weekDays } = D.Config;
 
   function parseWeekValue(value) {
-    if (!value) {
-      return null;
-    }
-    const parts = value.split("-W");
-    if (parts.length !== 2) {
-      return null;
-    }
-    const year = Number(parts[0]);
-    const week = Number(parts[1]);
-    if (!Number.isInteger(year) || !Number.isInteger(week)) {
-      return null;
-    }
+    if (!/^\d{4}-W\d{2}$/.test(value)) return null;
+    const [year, week] = value.split("-W").map(Number);
+    if (year < 1 || week < 1 || week > getIsoWeeksInYear(year)) return null;
     return { year, week };
   }
 
   function getIsoWeekStartDate(year, week) {
-    const jan4 = new Date(year, 0, 4);
+    const jan4 = new Date(2000, 0, 4);
+    jan4.setFullYear(year);
     const jan4Day = jan4.getDay() || 7;
     const mondayWeek1 = new Date(jan4);
     mondayWeek1.setDate(jan4.getDate() - jan4Day + 1);
@@ -82,13 +68,9 @@
   }
 
   function getIsoWeeksInYear(year) {
-    const jan1 = new Date(year, 0, 1);
-    const dec31 = new Date(year, 11, 31);
-    const jan1Day = jan1.getDay() || 7;
-    const dec31Day = dec31.getDay() || 7;
-    if (jan1Day <= 4 && dec31Day <= 4) return 53;
-    if (jan1Day <= 4 || dec31Day <= 4) return 53;
-    return 52;
+    const start = getIsoWeekStartDate(year, 1);
+    const next = getIsoWeekStartDate(year + 1, 1);
+    return Math.round((next - start) / (7 * 24 * 60 * 60 * 1000));
   }
 
   function shiftWeek(delta, weekInput, weekdayHeaders) {
