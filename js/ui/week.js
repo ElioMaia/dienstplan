@@ -5,6 +5,7 @@
     const headers = scheduleTable.querySelectorAll("th[data-day]");
     function updateHeaders() {
       const week = D.Week.parseWeekValue(weekSelect.value);
+      weekPrevBtn.disabled = weekNextBtn.disabled = !week;
       const monday = week && D.Week.getIsoWeekStartDate(week.year, week.week);
       headers.forEach((header) => {
         const span = header.querySelector(".day-date");

@@ -8,7 +8,7 @@
     BREAK_DURATION_MINUTES,
   } = D.Config;
 
-  function createEditor(els, store, refresh) {
+  function createEditor(els, store, refresh, workspace) {
     const {
       scheduleForm,
       memberName,
@@ -26,6 +26,20 @@
       scheduleBody,
     } = els;
     let selection = null;
+    let initialValues;
+    function values() {
+      return JSON.stringify(
+        Array.from(scheduleForm.elements, (field) =>
+          field.type === "checkbox" ? field.checked : field.value,
+        ),
+      );
+    }
+    function hasDraft() {
+      return values() !== initialValues;
+    }
+    function canDiscard() {
+      return !hasDraft() || confirm("Änderungen im Formular verwerfen?");
+    }
 
     function validate() {
       const timeError = startTime.disabled
@@ -65,12 +79,15 @@
       weekday.required = !allDaysToggle.checked;
       deleteBtn.disabled = !selection;
       const label = isEvent ? "Ereignis" : entryType.value;
+      els.editorTitle.textContent =
+        label + (selection ? " bearbeiten" : " hinzufügen");
       submitBtn.textContent =
         label + (selection ? " speichern" : " hinzufügen");
       validate();
     }
 
     function reset(keepMember = true) {
+      workspace.hide();
       const name = memberName.value;
       selection = null;
       scheduleBody
@@ -82,9 +99,11 @@
         DEFAULT_FULL_DAY_MINUTES,
       );
       updateMode();
+      initialValues = values();
     }
 
     function select(target, entry) {
+      workspace.show(els.newEntryBtn);
       selection = entry ? target : null;
       weekday.value = target.day;
       allDayEvent.checked = target.member === undefined;
@@ -102,10 +121,29 @@
         );
       }
       updateMode();
+      initialValues = values();
       if (allDayEvent.checked) eventTitle.focus();
       else if (startTime.disabled) entryType.focus();
       else startTime.focus();
     }
+
+    function start(isEvent) {
+      if (!canDiscard()) return;
+      reset(!isEvent);
+      workspace.show(isEvent ? els.newEventBtn : els.newEntryBtn);
+      allDayEvent.checked = isEvent;
+      weekday.value = workspace.day;
+      eventTitle.closest("details").open = isEvent;
+      updateMode();
+      initialValues = values();
+      (isEvent ? eventTitle : memberName).focus();
+    }
+    function close() {
+      if (canDiscard()) reset();
+    }
+    els.newEntryBtn.addEventListener("click", () => start(false));
+    els.newEventBtn.addEventListener("click", () => start(true));
+    els.closeEditorBtn.addEventListener("click", close);
 
     function submit() {
       validate();
@@ -176,6 +214,9 @@
       },
       reset,
       select,
+      close,
+      hasDraft,
+      canDiscard,
       commitPendingEdit() {
         return !selection || submit();
       },

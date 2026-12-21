@@ -4,7 +4,7 @@
   function setupSelection(body, store, editor) {
     body.addEventListener("click", (event) => {
       const cell = event.target.closest("td[data-day]");
-      if (!cell) return;
+      if (!cell || !editor.canDiscard()) return;
 
       const { member } = cell.parentElement.dataset;
       const { day } = cell.dataset;

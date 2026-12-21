@@ -55,47 +55,6 @@
   font-weight: 600;
 }
 
-.week-config {
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
-}
-
-.week-config .week-field {
-  flex: 1 1 260px;
-}
-
-.week-nav {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.week-nav .form-control {
-  flex: 1;
-}
-
-.btn-week-nav {
-  flex: 0 0 36px;
-  width: 36px;
-  height: 38px;
-  border-radius: 10px;
-  border: 1px solid rgba(17, 19, 27, 0.15);
-  background: rgba(255, 255, 255, 0.8);
-  color: var(--ink);
-  font-size: 1.3rem;
-  font-weight: 300;
-  line-height: 1;
-  padding: 0;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.btn-week-nav:hover {
-  background: var(--night);
-  color: #f8f1e5;
-  border-color: var(--night);
-}
 /* ===== Legend ===== */
 .legend-block {
   border: 1px dashed rgba(17, 19, 27, 0.18);
@@ -126,124 +85,6 @@
 .legend-content:empty::before {
   content: attr(data-placeholder);
   color: var(--muted);
-}
-
-/* ===== Toolbar (desktop-style, full-width) ===== */
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0 16px;
-  height: 48px;
-  background: var(--night);
-  color: #f8f1e5;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  box-shadow: 0 2px 12px rgba(14, 18, 41, 0.18);
-  margin-bottom: 20px;
-}
-
-.toolbar-brand {
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #f8f1e5;
-  margin-right: 8px;
-  user-select: none;
-  white-space: nowrap;
-}
-
-.toolbar-spacer {
-  flex: 1;
-}
-
-.toolbar-divider {
-  width: 1px;
-  height: 20px;
-  background: rgba(248, 241, 229, 0.2);
-  margin: 0 8px;
-  flex-shrink: 0;
-}
-
-.btn-tool {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  color: rgba(248, 241, 229, 0.6);
-  cursor: pointer;
-  transition: all 0.15s ease;
-  position: relative;
-  flex-shrink: 0;
-}
-
-.btn-tool:hover {
-  background: rgba(248, 241, 229, 0.12);
-  color: #f8f1e5;
-}
-
-.btn-tool:active {
-  background: rgba(248, 241, 229, 0.2);
-}
-
-.btn-tool:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-.btn-tool:disabled:hover {
-  background: transparent;
-  color: rgba(248, 241, 229, 0.6);
-}
-
-.toolbar-icon {
-  width: 19px;
-  height: 19px;
-  flex-shrink: 0;
-}
-
-.toolbar-icon-sm {
-  width: 13px;
-  height: 13px;
-  flex-shrink: 0;
-  color: rgba(248, 241, 229, 0.5);
-}
-
-.filename-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(248, 241, 229, 0.1);
-  border-radius: 8px;
-  padding: 0 10px;
-  height: 32px;
-  transition: background 0.15s ease;
-}
-
-.filename-group:focus-within {
-  background: rgba(248, 241, 229, 0.18);
-}
-
-.filename-group .filename-input {
-  border: none;
-  background: transparent;
-  box-shadow: none;
-  outline: none;
-  padding: 0;
-  width: 140px;
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: #f8f1e5;
-  font-family: "IBM Plex Mono", monospace;
-}
-
-.filename-group .filename-input::placeholder {
-  color: rgba(248, 241, 229, 0.4);
 }
 
 /* ===== Form Buttons ===== */
@@ -301,25 +142,6 @@
 @media (max-width: 768px) {
   .panel {
     padding: 16px;
-  }
-
-  .toolbar {
-    padding: 0 8px;
-    height: 44px;
-    overflow-x: auto;
-  }
-
-  .toolbar-brand {
-    display: none;
-  }
-
-  .btn-tool {
-    width: 30px;
-    height: 30px;
-  }
-
-  .filename-group .filename-input {
-    width: 90px;
   }
 }
 

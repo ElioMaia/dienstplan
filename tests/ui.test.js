@@ -10,12 +10,13 @@ const first = "Dienst;Alex;Montag;08:00;14:00;;;6.00";
 const second = "Dienst;Alex;Montag;14:00;14:15;;;0.00";
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
-function openPlanner(t) {
+function openPlanner(t, prepare = () => {}) {
   const root = join(__dirname, "..");
   const errors = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on("jsdomError", (error) => errors.push(error));
   const { window } = new JSDOM(readFileSync(join(root, "index.html"), "utf8"), {
+    url: "https://planner.test/",
     runScripts: "outside-only",
     virtualConsole,
   });
@@ -24,6 +25,7 @@ function openPlanner(t) {
     window.close();
     assert.deepEqual(errors, []);
   });
+  prepare(window);
   window.requestAnimationFrame = (callback) => callback();
   for (const script of document.querySelectorAll("script[src]")) {
     window.eval(readFileSync(join(root, script.getAttribute("src")), "utf8"));
@@ -104,7 +106,7 @@ test("reimport during an edit preserves both shifts and saves the next edit to t
 });
 
 test("names stay text, legend keeps supported formatting and removes attributes", async (t) => {
-  const { get, find, load } = openPlanner(t);
+  const { get, find, load, window } = openPlanner(t);
   await load(
     "plan.csv",
     first.replace("Alex", "<i>Alex</i>"),
@@ -116,6 +118,11 @@ test("names stay text, legend keeps supported formatting and removes attributes"
   assert.equal(find(".day-date").textContent, "28.12.2026");
   get("weekNextBtn").click();
   assert.equal(get("weekSelect").value, "2027-W01");
+  window.confirm = () => false;
+  await load("other.csv", second);
+  assert.equal(get("weekSelect").value, "2027-W01");
+  assert.equal(get("exportFilename").value, "plan");
+  window.confirm = () => true;
   await load("other.csv", second);
   assert.equal(get("legendContent").innerHTML, "");
   assert.equal(get("weekSelect").value, "");
@@ -203,15 +210,172 @@ test("print mode uses only the filename and restores the original title and styl
   let mode;
   get("exportFilename").value = "/Users/test/Pläne/Plan-03.pdf";
   window.print = () => {
-    mode = [window.document.title, get("printStyles").media];
+    mode = [
+      window.document.title,
+      get("printStyles").media,
+      get("workspaceStyles").media,
+    ];
     window.dispatchEvent(new window.Event("afterprint"));
   };
   get("pdfBtn").click();
-  assert.deepEqual(mode, ["Plan-03", "all"]);
+  assert.deepEqual(mode, ["Plan-03", "all", "not all"]);
+  assert.equal(get("workspaceStyles").media, "screen");
   assert.equal(window.document.title, title);
   assert.equal(get("printStyles").media, "print");
   assert.equal(
     window.document.body.style.getPropertyValue("--print-scale"),
     "",
   );
+});
+
+test("mobile day switch, form, undo and redo keep the whole week", async (t) => {
+  const { window, get, find, set, load, writes } = openPlanner(t, (w) => {
+    w.matchMedia = () => ({ matches: true, addEventListener() {} });
+  });
+  await load("plan.csv", first);
+  const leaving = () =>
+    !window.dispatchEvent(
+      new window.Event("beforeunload", { cancelable: true }),
+    );
+  assert.equal(leaving(), false);
+  assert.ok(get("editorPanel").hidden);
+  find('#dayTabs [data-day="Mittwoch"]').click();
+  get("newEntryBtn").click();
+  assert.equal(get("weekday").value, "Mittwoch");
+  assert.equal(get("editorPanel").hidden, false);
+  assert.equal(get("planView").inert, true);
+  set("memberName", "Sam");
+  set("startTime", "08:00");
+  assert.ok(leaving());
+  get("submitBtn").click();
+  assert.ok(get("editorPanel").hidden);
+  assert.equal(get("planView").inert, false);
+  assert.equal(get("saveStatus").dataset.state, "dirty");
+  assert.equal(
+    get("scheduleBody").querySelectorAll(".current-day .entry-line").length,
+    1,
+  );
+  assert.equal(get("scheduleBody").querySelectorAll(".entry-line").length, 2);
+  get("undoBtn").click();
+  assert.equal(get("saveStatus").dataset.state, "saved");
+  assert.equal(leaving(), false);
+  assert.equal(find('[data-member="Sam"]'), null);
+  get("redoBtn").click();
+  get("saveBtn").click();
+  assert.equal(get("saveStatus").dataset.state, "busy");
+  await tick();
+  assert.equal(get("saveStatus").dataset.state, "saved");
+  assert.match(writes[0].csv, /Alex;Montag/);
+  assert.match(writes[0].csv, /Sam;Mittwoch/);
+  find('#dayTabs [data-day=""]').click();
+  assert.equal(get("scheduleTable").classList.contains("single-day"), false);
+});
+
+test("keyboard shortcuts preserve native text editing, undo a clear and branch history", async (t) => {
+  const { window, get, load, find, set } = openPlanner(t);
+  const key = (target, shiftKey = false) =>
+    target.dispatchEvent(
+      new window.KeyboardEvent("keydown", {
+        key: "z",
+        metaKey: true,
+        shiftKey,
+        bubbles: true,
+      }),
+    );
+  await load("plan.csv", first);
+  window.confirm = () => true;
+  get("clearBtn").click();
+  assert.equal(find(".entry-line"), null);
+  key(get("exportFilename"));
+  assert.equal(find(".entry-line"), null);
+  key(window.document);
+  assert.ok(find(".entry-line"));
+  key(window.document, true);
+  assert.equal(find(".entry-line"), null);
+  key(window.document);
+  set("weekSelect", "2026-W38");
+  assert.equal(get("redoBtn").disabled, true);
+  get("legendContent").textContent = "Team";
+  get("legendContent").dispatchEvent(new window.Event("input"));
+  get("undoBtn").click();
+  assert.equal(get("legendContent").textContent, "");
+  get("undoBtn").click();
+  assert.equal(get("weekSelect").value, "");
+  assert.equal(get("saveStatus").dataset.state, "saved");
+});
+
+test("saving an earlier snapshot leaves later changes unsaved", async (t) => {
+  const { window, get, set } = openPlanner(t);
+  let finish;
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  window.showSaveFilePicker = async () => ({
+    name: "Team.csv",
+    createWritable: async () => ({
+      write: async () => {},
+      close: () => pending,
+    }),
+  });
+  set("weekSelect", "2026-W38");
+  get("saveBtn").click();
+  await tick();
+  get("weekNextBtn").click();
+  finish();
+  await tick();
+  assert.equal(get("saveStatus").dataset.state, "dirty");
+  get("undoBtn").click();
+  assert.equal(get("saveStatus").dataset.state, "saved");
+});
+
+test("save cancellation leaves the plan dirty and a failed write reports the download fallback", async (t) => {
+  const { window, get, set } = openPlanner(t);
+  set("weekSelect", "2026-W38");
+  window.showSaveFilePicker = async () => {
+    throw new window.DOMException("Cancelled", "AbortError");
+  };
+  get("saveBtn").click();
+  await tick();
+  assert.equal(get("saveStatus").dataset.state, "dirty");
+  let filename;
+  window.URL.createObjectURL = () => "blob:plan";
+  window.URL.revokeObjectURL = () => {};
+  window.HTMLAnchorElement.prototype.click = function () {
+    filename = this.download;
+  };
+  window.showSaveFilePicker = async () => {
+    throw new Error("Write failed");
+  };
+  get("saveBtn").click();
+  await tick();
+  assert.equal(filename, "dienstplan.csv");
+  assert.equal(get("saveStatus").dataset.state, "error");
+});
+
+test("recovery requires opt-in and restores a validated copy without a file handle", async (t) => {
+  const { window, get, load } = openPlanner(t);
+  await load("Team.csv", first);
+  get("newEventBtn").click();
+  get("weekday").value = "Freitag";
+  get("eventTitle").value = "Teamrunde";
+  get("eventTitle").dispatchEvent(new window.Event("input", { bubbles: true }));
+  get("submitBtn").click();
+  assert.equal(window.localStorage.length, 0);
+  window.confirm = () => true;
+  get("recoveryToggle").click();
+  const storage = window.localStorage;
+  const key = storage.key(0);
+  assert.ok(key);
+  const restored = openPlanner(t, (w) => {
+    w.localStorage.setItem(key, storage.getItem(key));
+    w.confirm = () => true;
+  });
+  assert.equal(restored.get("saveStatus").dataset.state, "dirty");
+  assert.equal(restored.find(".event-item").textContent, "Teamrunde");
+  assert.equal(restored.get("exportFilename").value, "Team");
+  restored.get("recoveryToggle").click();
+  assert.equal(restored.window.localStorage.length, 0);
+  get("saveBtn").click();
+  await tick();
+  assert.equal(storage.length, 0);
 });

@@ -4,14 +4,19 @@ Mit Dienstplan erstellst du Wochenpläne von Montag bis Freitag. Öffne
 `index.html` direkt im Browser. Die Ordner `js/` und `css/` müssen neben der
 HTML-Datei liegen. Für die Nutzung brauchst du weder Node.js noch einen Server.
 
-**Speichere den Plan vor dem Schließen als CSV.** Die Plandaten bleiben im
+**Speichere den Plan vor dem Schließen als CSV.** Die Plandaten bleiben standardmäßig im
 Arbeitsspeicher des Browsers. Für die Darstellung lädt die Seite Bootstrap
 und Schriftarten von externen Anbietern.
 
 ## Einen Plan bearbeiten
 
-- Wähle die Kalenderwoche und trage Teammitglied, Tag und Dienst ein.
-  Die Pfeile ändern die Datumsüberschriften des aktuellen Plans.
+- Wähle die Kalenderwoche in der Werkzeugleiste. Die Pfeile ändern die
+  Datumsüberschriften des aktuellen Plans.
+- Öffne mit **+ Dienst**, **Ereignis** oder einem Klick in die Tabelle das
+  Bearbeitungsfenster. Auf breiten Bildschirmen steht es rechts neben dem Plan.
+- Auf dem Smartphone wechselst du zwischen einzelnen Wochentagen und der
+  Wochenansicht. Der gewählte Tag ist für neue Einträge voreingestellt.
+  CSV und Druck enthalten immer die ganze Woche.
 - Beim Eingeben der Startzeit schlägt die App eine Endzeit nach 7 Stunden
   und 48 Minuten Arbeit plus 30 Minuten Pause vor, sofern sie am selben Tag liegt.
   Beide Zeiten dürfen auch leer bleiben.
@@ -24,8 +29,13 @@ und Schriftarten von externen Anbietern.
   Tagesarbeitszeit von 7,8 Stunden lässt sich pro Abwesenheit ändern.
 - Ereignisse können ganztägig oder zeitgebunden sein. Der Titel unterstützt
   Zeilenumbrüche und `**Fettdruck**`. Die Legende unter der Tabelle ist editierbar.
-- Außerhalb von Eingabefeldern setzt **Esc** das Formular zurück.
-  **Strg/Cmd + Rücktaste** leert die Woche nach Bestätigung.
+- **Esc** schließt das Menü oder das Bearbeitungsfenster. Bei unbestätigten
+  Eingaben fragt die App vor dem Verwerfen nach.
+- **Strg/Cmd + Z** macht die letzte Änderung rückgängig. **Strg/Cmd + Umschalt + Z**
+  wiederholt sie. Der Verlauf umfasst bis zu 50 Änderungen einschließlich
+  Kalenderwoche und Legende. Ein Import startet einen neuen Verlauf.
+- **Strg/Cmd + Rücktaste** leert die Woche nach Bestätigung. In Textfeldern
+  bleiben die üblichen Tastenkürzel zur Textbearbeitung aktiv.
 
 ## Stunden und Pausen
 
@@ -50,11 +60,14 @@ Der Export rundet Dezimalstunden je Eintrag auf zwei Nachkommastellen.
 
 ## CSV und Druck
 
-- **CSV exportieren** lädt eine Kopie herunter. **Speichern** steht nach dem
-  Import zur Verfügung. Unterstützt der Browser das direkte Schreiben und
-  erteilst du die Freigabe, wird die importierte Datei aktualisiert. Sonst
-  nutzt die App einen Speicherdialog oder Download.
-- Beide Aktionen übernehmen gültige Änderungen am ausgewählten Eintrag.
+- **Exportieren → CSV herunterladen** lädt eine Kopie herunter. **Speichern**
+  (**Strg/Cmd + S**) aktualisiert bei erteilter Freigabe die geöffnete Datei.
+  Bei neuen Plänen oder fehlendem Zugriff nutzt die App den Speicherdialog
+  oder startet einen Download.
+- Der Status unter dem Dateinamen zeigt ungespeicherte Änderungen an.
+  Ein reiner Download bestätigt keinen Schreibvorgang. In diesem Fall
+  bleibt der Warnhinweis beim Schließen aktiv.
+- CSV-Export und Speichern übernehmen gültige Änderungen am ausgewählten Eintrag.
   Einen neuen Eintrag musst du vorher über das Formular hinzufügen.
 - Ein erfolgreicher Import ersetzt den Plan samt Kalenderwoche und Legende.
   Bei einem Lesefehler oder ungültigen Daten bleiben der bisherige Plan,
@@ -66,8 +79,21 @@ Der Export rundet Dezimalstunden je Eintrag auf zwei Nachkommastellen.
   Ungültige Zeiten, unbekannte Wochentage oder widersprüchliche Abwesenheiten
   führen zum Abbruch des Imports. Die Legende behält einfache Textformatierung,
   Absätze und Listen. HTML-Attribute werden beim Import entfernt.
-- **PDF exportieren** öffnet den Druckdialog für A4 im Querformat. Die App
+- **Exportieren → Als PDF drucken** öffnet den Druckdialog für A4 im Querformat. Die App
   skaliert den Plan und blendet Formular und Werkzeugleiste aus.
+
+## Optionale Wiederherstellung
+
+Unter **… → Lokale Wiederherstellung** kannst du für die aktuelle Sitzung
+eine Sicherung aktivieren. Nach Bestätigung legt die App eine Kopie des
+ungespeicherten Wochenplans im lokalen Browserspeicher ab. Sie enthält
+Namen und Abwesenheiten und ist für Personen mit Zugriff auf dasselbe
+Browserprofil lesbar. Noch offene Formulareingaben sind nicht enthalten.
+
+Beim erneuten Öffnen kannst du die Kopie laden oder verwerfen. Ein bestätigter
+Speichervorgang, der Import eines anderen Plans oder das Deaktivieren der
+Option entfernt die Kopie. Ein reiner Download lässt sie bestehen.
+Die Verfügbarkeit des lokalen Speichers hängt vom Browser ab.
 
 ## Projektstruktur
 
@@ -79,6 +105,7 @@ Der Export rundet Dezimalstunden je Eintrag auf zwei Nachkommastellen.
 | `js/config.js`               | Wochentage, Abwesenheitsarten, Arbeitszeit und Pausenvorgaben    |
 | `js/domain/`                 | Zeitangaben, ISO-Wochen, Validierung und Pausenberechnung        |
 | `js/state/schedule-store.js` | Dienste und Ereignisse anlegen, ändern, verschieben und löschen  |
+| `js/state/history.js`        | Änderungsverlauf und Vergleich mit dem gespeicherten Stand       |
 | `js/services/`               | CSV einlesen und erzeugen, Dateiaktionen und Druckvorbereitung   |
 | `js/ui/`                     | Formular, Auswahl, Tabelle, Textformatierung und Wochensteuerung |
 | `tests/`                     | Fachlogik, CSV-Kompatibilität und Bedienabläufe                  |

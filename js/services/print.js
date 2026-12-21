@@ -12,7 +12,7 @@
     return pixelsPerMillimeter;
   }
 
-  function preparePdfExport(printContent, printStyles) {
+  function preparePdfExport(printContent, printStyles, workspaceStyles) {
     const pixelsPerMillimeter = getPixelsPerMillimeter();
     const printableWidth = (297 - 20) * pixelsPerMillimeter;
     const printableHeight = (210 - 20) * pixelsPerMillimeter;
@@ -23,6 +23,7 @@
     );
     document.body.style.setProperty("--print-scale", "1");
     // Measure with the same stylesheet the browser will use for printing.
+    workspaceStyles.media = "not all";
     printStyles.media = "all";
 
     const contentWidth = Math.max(printContent.scrollWidth, 1);
@@ -42,6 +43,7 @@
 
     return () => {
       printStyles.media = "print";
+      workspaceStyles.media = "screen";
       document.body.style.removeProperty("--print-scale");
       document.body.style.removeProperty("--print-sheet-width");
     };
@@ -59,6 +61,7 @@
 
   function setupPrint({
     printStyles,
+    workspaceStyles,
     pdfBtn,
     legendContent,
     printContent,
@@ -72,7 +75,11 @@
       syncLegendPrintState(legendContent);
       const originalTitle = document.title;
       document.title = D.Files.baseName(exportFilename.value);
-      const restorePdfExport = preparePdfExport(printContent, printStyles);
+      const restorePdfExport = preparePdfExport(
+        printContent,
+        printStyles,
+        workspaceStyles,
+      );
       let didCleanup = false;
       const cleanupAfterPrint = () => {
         if (didCleanup) {

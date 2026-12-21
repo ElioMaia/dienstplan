@@ -26,37 +26,25 @@
     await writable.close();
   }
 
-  function setupFiles(els, store, editor, refresh, updateHeaders) {
+  function setupFiles(els, editor, plan, notify) {
     const {
       csvImportBtn,
       csvFileInput,
       exportFilename,
-      weekSelect,
-      legendContent,
       saveBtn,
       csvExportBtn,
     } = els;
     let importedHandle = null;
 
     async function importFile(file, handle = null) {
-      csvImportBtn.disabled = true;
+      plan.setReading(true);
       try {
-        const { data, week, legend } = D.parseSchedule(await file.text());
-        const content = D.Format.formatLegend(legend);
-        store.replace(data);
-        importedHandle = handle;
-        saveBtn.disabled = false;
-        exportFilename.value = baseName(file.name);
-        weekSelect.value = week;
-        legendContent.replaceChildren(content);
-        editor.reset(false);
-        updateHeaders();
-        D.Print.syncLegendPrintState(legendContent);
-        refresh();
+        const parsed = D.parseSchedule(await file.text());
+        if (plan.load(parsed, file.name)) importedHandle = handle;
       } catch (error) {
         alert("CSV-Import fehlgeschlagen: " + error.message);
       } finally {
-        csvImportBtn.disabled = false;
+        plan.setReading(false);
       }
     }
 
@@ -77,40 +65,56 @@
       csvFileInput.click();
     }
 
-    function getCsv() {
-      return D.Csv.generateCsvContent({
-        ...store.data,
-        week: weekSelect.value,
-        legend: legendContent.innerHTML.trim(),
-      });
+    function downloadCopy(csv, name) {
+      download(csv, name);
+      notify("CSV-Download gestartet");
     }
 
     async function save() {
       if (!editor.commitPendingEdit()) return;
-      const csv = getCsv();
-      const name = baseName(exportFilename.value) + ".csv";
-      if (importedHandle) {
-        try {
-          await write(importedHandle, csv);
-          return;
-        } catch (error) {
-          if (error.name === "AbortError") return;
-          importedHandle = null;
-        }
+      if (editor.hasDraft()) {
+        notify("Bitte den neuen Eintrag zuerst hinzufügen.");
+        return;
       }
-      if (window.showSaveFilePicker) {
-        try {
+      const csv = plan.csv();
+      const name = baseName(exportFilename.value) + ".csv";
+      const snapshot = plan.beginSave();
+      let saved = false;
+      let failed = false;
+      try {
+        if (importedHandle) {
+          try {
+            await write(importedHandle, csv);
+            saved = true;
+            return;
+          } catch (error) {
+            if (error.name === "AbortError") return;
+            importedHandle = null;
+            failed = true;
+          }
+        }
+        if (window.showSaveFilePicker) {
           const handle = await window.showSaveFilePicker({
             suggestedName: name,
             types,
           });
           await write(handle, csv);
-          return;
-        } catch (error) {
-          if (error.name === "AbortError") return;
+          importedHandle = handle;
+          exportFilename.value = baseName(handle.name || name);
+          saved = true;
+          failed = false;
+        } else {
+          downloadCopy(csv, name);
         }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          failed = true;
+          download(csv, name);
+          notify("Speichern fehlgeschlagen. CSV-Download gestartet.");
+        }
+      } finally {
+        plan.finishSave(saved ? snapshot : null, failed);
       }
-      download(csv, name);
     }
 
     exportFilename.addEventListener("change", () => {
@@ -124,7 +128,7 @@
     });
     csvExportBtn.addEventListener("click", () => {
       if (editor.commitPendingEdit())
-        download(getCsv(), baseName(exportFilename.value) + ".csv");
+        downloadCopy(plan.csv(), baseName(exportFilename.value) + ".csv");
     });
     saveBtn.addEventListener("click", save);
   }

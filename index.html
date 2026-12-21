@@ -17,191 +17,207 @@
     <link rel="stylesheet" href="css/schedule.css" />
     <link
       rel="stylesheet"
+      href="css/workspace.css"
+      media="screen"
+      id="workspaceStyles"
+    />
+    <link
+      rel="stylesheet"
       href="css/print.css"
       media="print"
       id="printStyles"
     />
   </head>
   <body>
-    <div class="toolbar" id="toolbar">
-      <div class="toolbar-brand">Dienstplan</div>
-      <div class="toolbar-divider"></div>
-      <button
-        class="btn-tool"
-        type="button"
-        id="clearBtn"
-        title="Woche leeren"
-        aria-label="Woche leeren"
-      >
-        <svg
-          class="toolbar-icon"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-        >
-          <path
-            d="M5 6h10M8 6V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2M6 6l1 11a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1l1-11"
+    <header class="toolbar" id="toolbar">
+      <div class="titlebar">
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="icon calendar">
+            <path d="M3 5h18v16H3z M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2" />
+          </svg>
+          Dienstplan
+        </div>
+        <div class="document-name">
+          <input
+            id="exportFilename"
+            placeholder="Ohne Titel"
+            aria-label="Dateiname"
+            autocomplete="off"
           />
-        </svg>
-      </button>
-      <button
-        class="btn-tool"
-        type="button"
-        id="pdfBtn"
-        title="PDF exportieren"
-        aria-label="PDF exportieren"
-      >
-        <svg
-          class="toolbar-icon"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-        >
-          <path
-            d="M3 2h9l5 5v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"
-          />
-          <path d="M12 2v5h5" />
-          <text
-            x="6"
-            y="16"
-            font-size="6"
-            fill="currentColor"
-            stroke="none"
-            font-weight="700"
+          <span id="saveStatus" role="status">Neuer Plan</span>
+        </div>
+        <div class="tools">
+          <button
+            type="button"
+            class="tool"
+            id="undoBtn"
+            aria-label="Rückgängig"
+            title="Rückgängig (Strg/⌘ Z)"
+            disabled
           >
-            PDF
-          </text>
-        </svg>
-      </button>
-      <button
-        class="btn-tool"
-        type="button"
-        id="csvExportBtn"
-        title="CSV exportieren"
-        aria-label="CSV exportieren"
-      >
-        <svg
-          class="toolbar-icon"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-        >
-          <path
-            d="M3 2h9l5 5v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"
-          />
-          <path d="M12 2v5h5" />
-          <path d="M6 11h8M6 14h8M6 17h5" />
-        </svg>
-      </button>
-      <button
-        class="btn-tool"
-        type="button"
-        id="csvImportBtn"
-        title="CSV importieren"
-        aria-label="CSV importieren"
-      >
-        <svg
-          class="toolbar-icon"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-        >
-          <path
-            d="M3 2h9l5 5v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"
-          />
-          <path d="M12 2v5h5" />
-          <path d="M10 12v5M7.5 14.5L10 12l2.5 2.5" />
-        </svg>
-      </button>
-      <button
-        class="btn-tool"
-        type="button"
-        id="saveBtn"
-        title="Speichern"
-        aria-label="Speichern"
-        disabled
-      >
-        <svg
-          class="toolbar-icon"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-        >
-          <path
-            d="M3 2h11l3 3v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"
-          />
-          <path d="M6 2v5h7V2M6 12h8v6H6z" />
-        </svg>
-      </button>
-      <input
-        class="d-none"
-        id="csvFileInput"
-        type="file"
-        accept=".csv,text/csv"
-      />
-      <div class="toolbar-spacer"></div>
-      <div class="filename-group">
-        <svg
-          class="toolbar-icon-sm"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-        >
-          <path
-            d="M4 1.5h5L13 5.5v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"
-          />
-          <path d="M9 1.5V5.5h4" />
-        </svg>
-        <input
-          class="filename-input"
-          id="exportFilename"
-          placeholder="Dateiname…"
-          aria-label="Dateiname"
-        />
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon undo">
+              <path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="tool"
+            id="redoBtn"
+            aria-label="Wiederholen"
+            title="Wiederholen (Strg/⌘ ⇧ Z)"
+            disabled
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon redo">
+              <path d="m15 5 6 6-6 6m5-6H10a6 6 0 0 0-6 6v2" />
+            </svg>
+          </button>
+          <span class="divider"></span>
+          <button
+            type="button"
+            class="tool"
+            id="csvImportBtn"
+            aria-label="Importieren"
+            title="Importieren"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon import">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
+            ><span>Importieren</span>
+          </button>
+          <input hidden id="csvFileInput" type="file" accept=".csv,text/csv" />
+          <details class="tool-menu">
+            <summary class="tool" aria-label="Exportieren" title="Exportieren">
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="icon export">
+                <path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5" /></svg
+              ><span>Exportieren</span
+              ><svg aria-hidden="true" viewBox="0 0 24 24" class="icon chev">
+                <path d="m7 10 5 5 5-5" />
+              </svg>
+            </summary>
+            <div class="commands">
+              <button type="button" id="csvExportBtn">CSV herunterladen</button>
+              <button type="button" id="pdfBtn">Als PDF drucken</button>
+            </div>
+          </details>
+          <button
+            type="button"
+            class="tool"
+            id="saveBtn"
+            aria-label="Speichern"
+            title="Speichern (Strg/⌘ S)"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon save">
+              <path d="M4 3h13l4 4v14H3V3z M8 3v6h8V3M7 21v-8h10v8" /></svg
+            ><span>Speichern</span>
+          </button>
+          <details class="tool-menu">
+            <summary
+              class="tool"
+              title="Weitere Aktionen"
+              aria-label="Weitere Aktionen"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="icon more">
+                <path d="M5 12h.2M12 12h.2M19 12h.2" />
+              </svg>
+            </summary>
+            <div class="commands">
+              <label
+                title="Legt eine Kopie ungespeicherter Plandaten in diesem Browser ab."
+                ><input
+                  type="checkbox"
+                  id="recoveryToggle"
+                  autocomplete="off"
+                />Lokale Wiederherstellung</label
+              >
+              <hr />
+              <button type="button" id="clearBtn">Woche leeren</button>
+            </div>
+          </details>
+        </div>
       </div>
-    </div>
+      <div class="plan-controls">
+        <div class="week-nav">
+          <button
+            type="button"
+            id="weekPrevBtn"
+            aria-label="Vorherige Woche"
+            title="Vorherige Woche"
+          >
+            ‹
+          </button>
+          <input
+            id="weekSelect"
+            type="week"
+            aria-label="Kalenderwoche"
+            placeholder="JJJJ-W01"
+          />
+          <button
+            type="button"
+            id="weekNextBtn"
+            aria-label="Nächste Woche"
+            title="Nächste Woche"
+          >
+            ›
+          </button>
+        </div>
+        <div class="new-controls">
+          <button
+            type="button"
+            class="tool"
+            id="newEventBtn"
+            aria-label="Ereignis"
+            title="Ereignis"
+            aria-controls="editorPanel"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon event">
+              <path
+                d="M3 5h18v16H3z M7 3v4m10-4v4M3 10h18M12 13v5m-2.5-2.5h5"
+              /></svg
+            ><span>Ereignis</span>
+          </button>
+          <button
+            type="button"
+            class="tool"
+            id="newEntryBtn"
+            aria-label="Dienst"
+            title="Dienst"
+            aria-controls="editorPanel"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="icon plus">
+              <path d="M5 12h14M12 5v14" /></svg
+            ><span>Dienst</span>
+          </button>
+        </div>
+      </div>
+      <nav id="dayTabs" aria-label="Tages- oder Wochenansicht"></nav>
+      <div id="notice" role="status" hidden></div>
+    </header>
     <main class="container-fluid pb-5 px-4" id="printContent">
       <div class="row g-4 mb-4">
-        <div class="col-lg-4">
-          <div class="panel h-100">
-            <h2 class="h6 fw-semibold mb-3 text-uppercase panel-title">
-              Dienst hinzufügen
-            </h2>
-            <div class="form-section">
-              <div class="form-section-title mb-2">Wocheneinstellungen</div>
-              <div class="week-config">
-                <div class="week-field">
-                  <label class="form-label" for="weekSelect"
-                    >Kalenderwoche</label
-                  >
-                  <div class="week-nav">
-                    <button
-                      type="button"
-                      class="btn btn-week-nav"
-                      id="weekPrevBtn"
-                      title="Vorherige Woche"
-                    >
-                      ‹
-                    </button>
-                    <input class="form-control" id="weekSelect" type="week" />
-                    <button
-                      type="button"
-                      class="btn btn-week-nav"
-                      id="weekNextBtn"
-                      title="Nächste Woche"
-                    >
-                      ›
-                    </button>
-                  </div>
-                  <div class="form-text">Gilt für den gesamten Wochenplan.</div>
-                </div>
-              </div>
+        <aside
+          class="col-lg-4"
+          id="editorPanel"
+          aria-labelledby="editorTitle"
+          hidden
+        >
+          <div class="panel">
+            <div class="panel-heading">
+              <h2
+                class="h6 fw-semibold text-uppercase panel-title"
+                id="editorTitle"
+              >
+                Dienst hinzufügen
+              </h2>
+              <button
+                type="button"
+                class="tool"
+                id="closeEditorBtn"
+                aria-label="Schließen"
+                title="Schließen"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="icon close">
+                  <path d="m6 6 12 12M6 18 18 6" />
+                </svg>
+              </button>
             </div>
             <form id="scheduleForm">
               <div class="form-section">
@@ -342,8 +358,8 @@
               </div>
             </form>
           </div>
-        </div>
-        <div class="col-lg-8">
+        </aside>
+        <div class="col-lg-8" id="planView">
           <div class="table-card h-100">
             <div class="table-responsive">
               <table class="table schedule-table" id="scheduleTable">
@@ -384,11 +400,17 @@
               </table>
             </div>
             <div class="table-empty-state" id="emptyState">
-              <div class="table-empty-icon">＋</div>
+              <button
+                type="button"
+                class="table-empty-icon"
+                id="emptyEntryBtn"
+                aria-label="Ersten Dienst hinzufügen"
+              >
+                ＋
+              </button>
               <div class="table-empty-title">Noch keine Einträge</div>
               <div class="table-empty-hint">
-                Füge links einen Dienst hinzu oder klicke auf eine Zelle, um zu
-                starten.
+                Wähle „+ Dienst“ oder klicke auf eine Zelle, um zu starten.
               </div>
             </div>
           </div>
@@ -420,6 +442,10 @@
     <script src="js/ui/table.js"></script>
     <script src="js/ui/selection.js"></script>
     <script src="js/ui/week.js"></script>
+    <script src="js/ui/workspace.js"></script>
+    <script src="js/state/history.js"></script>
+    <script src="js/services/recovery.js"></script>
+    <script src="js/ui/document.js"></script>
     <script src="js/app.js"></script>
   </body>
 </html>
