@@ -93,9 +93,18 @@
             rowType === "feiertag"
           ) {
             const member = row[memberIndex] || "";
-            const hoursValue = hoursIndex !== -1 ? row[hoursIndex] : "";
+            let hoursValue = row[hoursIndex];
+            // Older exports left the final hours column blank and appended the value.
+            if (
+              hoursIndex === header.length - 1 &&
+              row.length === header.length + 1 &&
+              hoursValue === ""
+            ) {
+              hoursValue = row[hoursIndex + 1];
+            }
             const absenceMinutes =
-              D.State.parseHoursToMinutes(hoursValue) || D.BreakRules.DEFAULT_FULL_DAY_MINUTES;
+              D.State.parseHoursToMinutes(hoursValue) ||
+              D.BreakRules.DEFAULT_FULL_DAY_MINUTES;
             if (!member) {
               return;
             }

@@ -606,9 +606,8 @@
     }
     const start = D.Time.parseTimeToMinutes(startTimeInput.value);
     if (start === null) return;
-    const defaultNetHours = 7.8;
     const breakMinutes = 30;
-    const endMinutes = Math.round(start + defaultNetHours * 60 + breakMinutes);
+    const endMinutes = start + D.BreakRules.DEFAULT_FULL_DAY_MINUTES + breakMinutes;
     endTimeInput.value = D.Time.formatTimeFromMinutes(endMinutes);
   });
 

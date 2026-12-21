@@ -1,7 +1,7 @@
 (function (D) {
   "use strict";
 
-  const DEFAULT_FULL_DAY_MINUTES = 8 * 60;
+  const DEFAULT_FULL_DAY_MINUTES = 7.8 * 60;
   const absenceTypes = new Set(["Urlaub", "Krank", "Feiertag"]);
 
   function isAbsenceEntry(entry) {

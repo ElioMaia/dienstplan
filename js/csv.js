@@ -194,7 +194,6 @@
               "",
               "",
               "",
-              "",
               D.Time.formatHoursDecimal(absenceMinutes),
             ]);
             return;
