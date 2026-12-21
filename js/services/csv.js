@@ -1,22 +1,6 @@
 (function (D) {
   "use strict";
 
-  function escapeHtml(value) {
-    return String(value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  function formatEventTitle(value) {
-    const escaped = escapeHtml(value);
-    return escaped
-      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\r?\n/g, "<br>");
-  }
-
   function escapeCsvValue(value, delimiter) {
     if (value === null || value === undefined) {
       return "";
@@ -31,39 +15,6 @@
       return `"${stringValue.replace(/"/g, '""')}"`;
     }
     return stringValue;
-  }
-
-  function parseCsvLine(line, delimiter) {
-    const values = [];
-    let current = "";
-    let inQuotes = false;
-
-    for (let i = 0; i < line.length; i += 1) {
-      const char = line[i];
-      const nextChar = line[i + 1];
-
-      if (char === '"' && inQuotes && nextChar === '"') {
-        current += '"';
-        i += 1;
-        continue;
-      }
-
-      if (char === '"') {
-        inQuotes = !inQuotes;
-        continue;
-      }
-
-      if (char === delimiter && !inQuotes) {
-        values.push(current);
-        current = "";
-        continue;
-      }
-
-      current += char;
-    }
-
-    values.push(current);
-    return values.map((value) => value.trim());
   }
 
   function parseCsvText(text) {
@@ -120,6 +71,7 @@
       current += char;
     }
 
+    if (inQuotes) throw new Error("Nicht geschlossenes Anführungszeichen.");
     row.push(current.trim());
     if (row.some((value) => value.length > 0)) {
       rows.push(row);
@@ -128,7 +80,7 @@
     return { delimiter, rows };
   }
 
-  function generateCsvContent(opts) {
+  function generateCsvContent({ schedule, allDayEvents, week = "", legend = "" }) {
     const delimiter = ";";
     const header = [
       "Typ",
@@ -142,18 +94,16 @@
     ];
     const rows = [header];
 
-    if (opts.weekInput.value) {
-      rows.push(["Meta", "", "", "", "", "Week", opts.weekInput.value, ""]);
+    if (week) {
+      rows.push(["Meta", "", "", "", "", "Week", week, ""]);
     }
 
-    const legendHtml = opts.legendContent.innerHTML.trim();
-    const legendExport = legendHtml.replace(/\r?\n/g, "");
-    if (legendExport) {
-      rows.push(["Meta", "", "", "", "", "Legend", legendExport, ""]);
+    if (legend) {
+      rows.push(["Meta", "", "", "", "", "Legend", legend, ""]);
     }
 
     D.Week.weekDays.forEach((day) => {
-      const events = opts.allDayEvents[day];
+      const events = allDayEvents[day];
       if (!events || events.length === 0) {
         return;
       }
@@ -171,9 +121,9 @@
       });
     });
 
-    Object.keys(opts.schedule).forEach((member) => {
+    Object.keys(schedule).forEach((member) => {
       D.Week.weekDays.forEach((day) => {
-        const entry = opts.schedule[member][day];
+        const entry = schedule[member][day];
         if (!entry || entry.length === 0) {
           return;
         }
@@ -202,12 +152,5 @@
       .join("\n");
   }
 
-  D.Csv = {
-    generateCsvContent,
-    parseCsvText,
-    parseCsvLine,
-    escapeCsvValue,
-    escapeHtml,
-    formatEventTitle,
-  };
-})(window.Dienstplan || (window.Dienstplan = {}));
+  D.Csv = { generateCsvContent, parseCsvText };
+})(window.Dienstplan);

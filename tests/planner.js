@@ -3,22 +3,14 @@ const { join } = require("node:path");
 const { createContext, runInContext } = require("node:vm");
 
 function loadPlanner() {
-  class FileReader {
-    readAsText(file) {
-      this.result = file.text;
-      this.onload();
-    }
-  }
-
-  const context = createContext({ window: {}, FileReader });
-  for (const module of ["config", "domain/time", "domain/break-rules", "domain/week", "csv", "state", "import"]) {
-    const path = join(__dirname, "..", "js", `${module}.js`);
+  const context = createContext({ window: {} });
+  const html = readFileSync(join(__dirname, "..", "index.html"), "utf8");
+  for (const [, file] of html.matchAll(/<script src="(js\/[^"]+)"/g)) {
+    if (file === "js/app.js") continue;
+    const path = join(__dirname, "..", file);
     runInContext(readFileSync(path, "utf8"), context, { filename: path });
   }
-  const planner = context.window.Dienstplan;
-  planner.Render = { renderTable() {} };
-  planner.Export = { syncLegendPrintState() {} };
-  return planner;
+  return context.window.Dienstplan;
 }
 
 module.exports = loadPlanner;

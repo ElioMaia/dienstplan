@@ -21,10 +21,7 @@
   function updateMemberDatalist(schedule) {
     const datalist = document.getElementById("memberList");
     if (!datalist) return;
-    const members = Object.keys(schedule);
-    datalist.innerHTML = members
-      .map((m) => `<option value="${D.Csv.escapeHtml(m)}"></option>`)
-      .join("");
+    datalist.replaceChildren(...Object.keys(schedule).map(name => new Option(name, name)));
   }
 
   function updateDeleteButtonState(deleteBtn, entryEditState, eventEditState) {

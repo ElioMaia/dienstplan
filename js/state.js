@@ -1,13 +1,7 @@
 (function (D) {
   "use strict";
 
-  const weekDays = D.Week.weekDays;
-
-  const schedule = {};
-  const allDayEvents = weekDays.reduce((acc, day) => {
-    acc[day] = [];
-    return acc;
-  }, {});
+  const store = D.createStore();
   const eventEditState = { day: null, index: null };
   const entryEditState = { member: null, day: null, index: null };
   let activeCell = null;
@@ -35,89 +29,6 @@
     activeCell = null;
   }
 
-  function getEntrySortMinutes(entry) {
-    const startMinutes = D.Time.parseTimeToMinutes(entry.startTime);
-    if (startMinutes !== null) {
-      return startMinutes;
-    }
-    const endMinutes = D.Time.parseTimeToMinutes(entry.endTime);
-    if (endMinutes !== null) {
-      return endMinutes;
-    }
-    return Number.POSITIVE_INFINITY;
-  }
-
-  function getTimeSortMinutes(value) {
-    const minutes = D.Time.parseTimeToMinutes(value);
-    return minutes === null ? Number.POSITIVE_INFINITY : minutes;
-  }
-
-  function sortEntriesChronologically(entries) {
-    entries.sort((a, b) => {
-      const startDiff = getEntrySortMinutes(a) - getEntrySortMinutes(b);
-      if (startDiff !== 0) {
-        return startDiff;
-      }
-      return getTimeSortMinutes(a.endTime) - getTimeSortMinutes(b.endTime);
-    });
-  }
-
-  function addEntry({
-    member,
-    day,
-    startTime,
-    endTime,
-    location,
-    entryType,
-    absenceMinutes,
-  }) {
-    if (!schedule[member]) {
-      schedule[member] = {};
-    }
-
-    if (!schedule[member][day]) {
-      schedule[member][day] = [];
-    }
-    const entryData = {
-      startTime,
-      endTime,
-      location,
-      type: entryType || "Dienst",
-      absenceMinutes,
-    };
-    const entries = schedule[member][day];
-    if (
-      entryEditState.member === member &&
-      entryEditState.day === day &&
-      entryEditState.index !== null
-    ) {
-      entries[entryEditState.index] = entryData;
-    } else {
-      entries.push(entryData);
-    }
-
-    if (D.BreakRules.isAbsenceEntry(entryData)) {
-      schedule[member][day] = [entryData];
-    } else {
-      schedule[member][day] = entries.filter(
-        (entry) => !D.BreakRules.isAbsenceEntry(entry),
-      );
-      sortEntriesChronologically(schedule[member][day]);
-    }
-  }
-
-  function addAllDayEvent({ day, title, startTime, endTime }) {
-    if (!allDayEvents[day]) {
-      allDayEvents[day] = [];
-    }
-    const eventData = { title, startTime, endTime };
-    if (eventEditState.day === day && eventEditState.index !== null) {
-      allDayEvents[day][eventEditState.index] = eventData;
-    } else {
-      allDayEvents[day].push(eventData);
-    }
-  }
-
   function resetEventEditState() {
     eventEditState.day = null;
     eventEditState.index = null;
@@ -129,33 +40,22 @@
     entryEditState.index = null;
   }
 
-  function parseHoursToMinutes(value) {
-    if (value === null || value === undefined) {
-      return null;
-    }
-    const normalized = String(value).trim().replace(",", ".");
-    if (!normalized) {
-      return null;
-    }
-    const hours = Number(normalized);
-    if (!Number.isFinite(hours) || hours <= 0) {
-      return null;
-    }
-    return Math.round(hours * 60);
-  }
-
   D.State = {
-    schedule,
-    allDayEvents,
+    store,
+    get schedule() { return store.data.schedule; },
+    get allDayEvents() { return store.data.allDayEvents; },
     eventEditState,
     entryEditState,
     setActiveCell,
     clearActiveCell,
-    addEntry,
-    addAllDayEvent,
+    addEntry({ entryType, ...values }) {
+      store.saveEntry({ ...values, type: entryType }, entryEditState.index === null ? null : entryEditState);
+    },
+    addAllDayEvent(values) {
+      store.saveEvent(values, eventEditState.index === null ? null : eventEditState);
+    },
     resetEventEditState,
     resetEntryEditState,
-    parseHoursToMinutes,
     get activeCell() {
       return activeCell;
     },

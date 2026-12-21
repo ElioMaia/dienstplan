@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { BreakRules, Csv, State } = require("./planner")();
+const { BreakRules, Csv, createStore } = require("./planner")();
 const shift = (startTime, endTime) => ({ startTime, endTime, type: "Dienst" });
 const totals = BreakRules.calculateDayTotals;
 
@@ -25,9 +25,7 @@ test("a short final shift shares the deduction and CSV matches the daily total",
   assert.equal(segments.filter(s => s.showBreak).length, 1);
   const csv = Csv.generateCsvContent({
     schedule: { Alex: { Montag: entries } },
-    allDayEvents: State.allDayEvents,
-    weekInput: { value: "" },
-    legendContent: { innerHTML: "" },
+    allDayEvents: createStore().data.allDayEvents,
   });
   const [, ...rows] = Csv.parseCsvText(csv).rows;
   assert.equal(rows.reduce((sum, row) => sum + Number(row.at(-1)), 0) * 60, netMinutes);

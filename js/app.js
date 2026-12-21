@@ -124,10 +124,9 @@
 
   function generateCurrentCsvContent() {
     return D.Csv.generateCsvContent({
-      weekInput,
-      legendContent,
-      schedule: State.schedule,
-      allDayEvents: State.allDayEvents,
+      week: weekInput.value,
+      legend: legendContent.innerHTML.trim(),
+      ...State.store.data,
     });
   }
 
@@ -139,7 +138,7 @@
     const endTime = endTimeInput.value;
     const location = locationInput.value.trim();
     const entryType = entryTypeSelect.value;
-    const absenceMinutes = State.parseHoursToMinutes(absenceHoursInput.value);
+    const absenceMinutes = D.Validation.parseHoursToMinutes(absenceHoursInput.value);
     const eventTitle = eventTitleInput.value.trim();
     const isAllDayEvent = allDayEventToggle.checked;
     const applyAllDays = allDaysToggle.checked && !isAllDayEvent && State.entryEditState.index === null;
@@ -229,18 +228,11 @@
   });
 
   clearBtn.addEventListener("click", () => {
-    const hasData =
-      Object.keys(State.schedule).length > 0 ||
-      weekDays.some((day) => State.allDayEvents[day].length > 0);
+    const hasData = State.store.hasEntries();
     if (hasData && !confirm("Möchtest du wirklich die gesamte Woche leeren?")) {
       return;
     }
-    Object.keys(State.schedule).forEach((member) => {
-      delete State.schedule[member];
-    });
-    weekDays.forEach((day) => {
-      State.allDayEvents[day] = [];
-    });
+    State.store.clear();
     resetForm();
     State.resetEntryEditState();
     State.resetEventEditState();
@@ -251,42 +243,14 @@
   });
 
   deleteBtn.addEventListener("click", () => {
-    const isEvent = allDayEventToggle.checked;
-    let didDelete = false;
-    if (
-      isEvent &&
-      State.eventEditState.day !== null &&
-      State.eventEditState.index !== null
-    ) {
-      const events = State.allDayEvents[State.eventEditState.day];
-      if (events && events[State.eventEditState.index]) {
-        events.splice(State.eventEditState.index, 1);
-        didDelete = true;
-      }
-      State.resetEventEditState();
-    } else if (
-      State.entryEditState.member !== null &&
-      State.entryEditState.day !== null &&
-      State.entryEditState.index !== null
-    ) {
-      const entries =
-        State.schedule[State.entryEditState.member] &&
-        State.schedule[State.entryEditState.member][State.entryEditState.day];
-      if (entries && entries[State.entryEditState.index]) {
-        entries.splice(State.entryEditState.index, 1);
-        if (entries.length === 0) {
-          delete State.schedule[State.entryEditState.member][State.entryEditState.day];
-        }
-        didDelete = true;
-      }
-      State.resetEntryEditState();
-    }
-
-    if (didDelete) {
-      resetForm();
-      D.Render.renderTable(scheduleBody, State.schedule, State.allDayEvents);
-    }
-    updateDeleteBtn();
+    if (!hasPendingEditSelection()) return;
+    State.store.remove(allDayEventToggle.checked ? State.eventEditState : State.entryEditState);
+    State.resetEntryEditState();
+    State.resetEventEditState();
+    State.clearActiveCell();
+    resetForm();
+    D.Render.renderTable(scheduleBody, State.schedule, State.allDayEvents);
+    Form.updateMemberDatalist(State.schedule);
   });
 
   pdfBtn.addEventListener("click", () => {
@@ -379,48 +343,50 @@
     URL.revokeObjectURL(url);
   });
 
-  csvImportBtn.addEventListener("click", () => {
+  async function importFile(file, handle = null) {
+    csvImportBtn.disabled = true;
+    try {
+      const { data, week, legend } = D.parseSchedule(await file.text());
+      const content = D.Format.formatLegend(legend);
+      State.store.replace(data);
+      importedFileHandle = handle;
+      saveBtn.disabled = false;
+      exportFilenameInput.value = file.name.replace(/\.csv$/i, "");
+      weekInput.value = week;
+      legendContent.replaceChildren(content);
+      State.clearActiveCell();
+      clearSelectionForm();
+      D.Week.updateWeekdayHeaders(week, weekdayHeaders);
+      D.Export.syncLegendPrintState(legendContent);
+      D.Render.renderTable(scheduleBody, State.schedule, State.allDayEvents);
+      Form.updateMemberDatalist(State.schedule);
+    } catch (error) {
+      alert("CSV-Import fehlgeschlagen: " + error.message);
+    } finally {
+      csvImportBtn.disabled = false;
+    }
+  }
+
+  csvImportBtn.addEventListener("click", async () => {
     if (window.showOpenFilePicker) {
-      (async () => {
-        try {
-          const [handle] = await window.showOpenFilePicker({
-            multiple: false,
-            types: [{ description: "CSV", accept: { "text/csv": [".csv"] } }],
-          });
-          const file = await handle.getFile();
-          importedFileHandle = handle;
-          saveBtn.disabled = false;
-          D.Import.processImportedFile(file, {
-            exportFilenameInput,
-            weekInput,
-            weekdayHeaders,
-            legendContent,
-            scheduleBody,
-          });
-        } catch (err) {
-          if (err.name !== "AbortError") {
-            importedFileHandle = null;
-          }
-        }
-      })();
-      return;
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          multiple: false,
+          types: [{ description: "CSV", accept: { "text/csv": [".csv"] } }],
+        });
+        await importFile(await handle.getFile(), handle);
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
     }
     csvFileInput.value = "";
     csvFileInput.click();
   });
 
-  csvFileInput.addEventListener("change", (event) => {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-    importedFileHandle = null;
-    saveBtn.disabled = false;
-    D.Import.processImportedFile(file, {
-      exportFilenameInput,
-      weekInput,
-      weekdayHeaders,
-      legendContent,
-      scheduleBody,
-    });
+  csvFileInput.addEventListener("change", () => {
+    const file = csvFileInput.files[0];
+    if (file) importFile(file);
   });
 
   scheduleBody.addEventListener("click", (event) => {

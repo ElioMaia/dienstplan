@@ -3,7 +3,7 @@
 
   const { TARGET_WEEKLY_MINUTES, TOLERANCE_MINUTES, weekDays } = D.Config;
   const { formatHours } = D.Time;
-  const { formatEventTitle, escapeHtml } = D.Csv;
+  const { formatEventTitle } = D.Format;
   const { calculateDayTotals, isAbsenceEntry } = D.BreakRules;
 
   function renderEventsRow(scheduleBody, allDayEvents) {
@@ -35,13 +35,13 @@
             eventData.startTime && eventData.endTime
               ? `${eventData.startTime}–${eventData.endTime}`
               : "";
-          if (timeLabel == "") {
-            item.innerHTML = formatEventTitle(eventData.title);
-          } else {
-            item.innerHTML = `<span class="event-time">${escapeHtml(
-              timeLabel,
-            )}</span> · ${formatEventTitle(eventData.title)}`;
+          if (timeLabel) {
+            const time = document.createElement("span");
+            time.className = "event-time";
+            time.textContent = timeLabel;
+            item.append(time, " · ");
           }
+          item.insertAdjacentHTML("beforeend", formatEventTitle(eventData.title));
           item.setAttribute("data-event-index", String(index));
           cell.appendChild(item);
         });
@@ -119,7 +119,9 @@
     row.setAttribute("data-member", member);
 
     const nameCell = document.createElement("td");
-    nameCell.innerHTML = `<strong>${member}</strong>`;
+    const name = document.createElement("strong");
+    name.textContent = member;
+    nameCell.append(name);
     row.appendChild(nameCell);
 
     const standCell = document.createElement("td");
