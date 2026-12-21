@@ -12,7 +12,7 @@
     return pixelsPerMillimeter;
   }
 
-  function preparePdfExport(printContent) {
+  function preparePdfExport(printContent, printStyles) {
     const pixelsPerMillimeter = getPixelsPerMillimeter();
     const printableWidth = (297 - 20) * pixelsPerMillimeter;
     const printableHeight = (210 - 20) * pixelsPerMillimeter;
@@ -22,7 +22,8 @@
       `${printableWidth}px`,
     );
     document.body.style.setProperty("--print-scale", "1");
-    document.body.classList.add("pdf-export-mode");
+    // Measure with the same stylesheet the browser will use for printing.
+    printStyles.media = "all";
 
     const contentWidth = Math.max(printContent.scrollWidth, 1);
     const contentHeight = Math.max(printContent.scrollHeight, 1);
@@ -40,7 +41,7 @@
     document.body.style.setProperty("--print-scale", scale.toFixed(4));
 
     return () => {
-      document.body.classList.remove("pdf-export-mode");
+      printStyles.media = "print";
       document.body.style.removeProperty("--print-scale");
       document.body.style.removeProperty("--print-sheet-width");
     };
@@ -56,7 +57,13 @@
     legendBlock.classList.toggle("is-empty", !hasContent);
   }
 
-  function setupPrint({ pdfBtn, legendContent, printContent, exportFilename }) {
+  function setupPrint({
+    printStyles,
+    pdfBtn,
+    legendContent,
+    printContent,
+    exportFilename,
+  }) {
     legendContent.addEventListener("input", () =>
       syncLegendPrintState(legendContent),
     );
@@ -65,13 +72,14 @@
       syncLegendPrintState(legendContent);
       const originalTitle = document.title;
       document.title = D.Files.baseName(exportFilename.value);
-      const restorePdfExport = preparePdfExport(printContent);
+      const restorePdfExport = preparePdfExport(printContent, printStyles);
       let didCleanup = false;
       const cleanupAfterPrint = () => {
         if (didCleanup) {
           return;
         }
         didCleanup = true;
+        window.removeEventListener("afterprint", cleanupAfterPrint);
         document.title = originalTitle;
         restorePdfExport();
       };

@@ -12,1015 +12,167 @@
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
       rel="stylesheet"
     />
-    <style>
-      /* ===== Base & Layout ===== */
-      :root {
-        --ink: #11131b;
-        --muted: #5b6475;
-        --paper: #f6f2ea;
-        --sand: #ede5d6;
-        --ocean: #0a4f6e;
-        --sun: #f4a340;
-        --moss: #4f7c58;
-        --rose: #e36c5b;
-        --night: #151a2e;
-        --print-scale: 1;
-        --print-sheet-width: auto;
-      }
-
-      body {
-        font-family: "Space Grotesk", sans-serif;
-        color: var(--ink);
-        background: radial-gradient(
-          circle at 15% 15%,
-          #ffffff 0%,
-          #f8f1e5 38%,
-          #efe2cf 100%
-        );
-        min-height: 100vh;
-      }
-
-      .panel {
-        background: rgba(255, 255, 255, 0.8);
-        border-radius: 20px;
-        box-shadow: 0 18px 40px rgba(14, 18, 41, 0.10);
-        padding: 22px;
-        backdrop-filter: blur(16px);
-        border: 1px solid rgba(17, 19, 27, 0.08);
-      }
-
-      /* ===== Form ===== */
-      .form-label {
-        font-weight: 600;
-        color: var(--ink);
-      }
-
-      .form-section {
-        background: rgba(255, 255, 255, 0.75);
-        border-radius: 14px;
-        border: 1px solid rgba(17, 19, 27, 0.08);
-        padding: 14px;
-        margin-bottom: 12px;
-      }
-
-      .form-details {
-        padding: 0;
-      }
-
-      .form-details > summary {
-        padding: 12px 14px;
-        cursor: pointer;
-        list-style: none;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        user-select: none;
-      }
-
-      .form-details > summary::-webkit-details-marker {
-        display: none;
-      }
-
-      .form-details > summary::after {
-        content: "›";
-        font-size: 1.3rem;
-        font-weight: 300;
-        color: var(--muted);
-        transition: transform 0.2s ease;
-        transform: rotate(90deg);
-      }
-
-      .form-details[open] > summary::after {
-        transform: rotate(-90deg);
-      }
-
-      .form-details > div {
-        padding: 0 14px 14px;
-      }
-
-      .form-section-title {
-        font-size: 0.72rem;
-        text-transform: uppercase;
-        letter-spacing: 0.14em;
-        color: var(--muted);
-        font-weight: 600;
-      }
-
-      .week-config {
-        display: flex;
-        align-items: flex-end;
-        gap: 16px;
-      }
-
-      .week-config .week-field {
-        flex: 1 1 260px;
-      }
-
-      .week-nav {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-
-      .week-nav .form-control {
-        flex: 1;
-      }
-
-      .btn-week-nav {
-        flex: 0 0 36px;
-        width: 36px;
-        height: 38px;
-        border-radius: 10px;
-        border: 1px solid rgba(17, 19, 27, 0.15);
-        background: rgba(255, 255, 255, 0.8);
-        color: var(--ink);
-        font-size: 1.3rem;
-        font-weight: 300;
-        line-height: 1;
-        padding: 0;
-        cursor: pointer;
-        transition: all 0.18s ease;
-      }
-
-      .btn-week-nav:hover {
-        background: var(--night);
-        color: #f8f1e5;
-        border-color: var(--night);
-      }
-
-      /* ===== Table ===== */
-      .table-card {
-        border-radius: 20px;
-        overflow: hidden;
-        border: 1px solid rgba(17, 19, 27, 0.08);
-        background: #fffdf8;
-        box-shadow: 0 16px 36px rgba(13, 20, 32, 0.12);
-        position: relative;
-      }
-
-      .table-empty-state {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 40px 20px;
-        text-align: center;
-        border-top: 1px solid rgba(17, 19, 27, 0.06);
-      }
-
-      .table-empty-icon {
-        font-size: 2.2rem;
-        font-weight: 300;
-        color: var(--muted);
-        opacity: 0.4;
-        margin-bottom: 8px;
-        line-height: 1;
-      }
-
-      .table-empty-title {
-        font-size: 1rem;
-        font-weight: 600;
-        color: var(--ink);
-        margin-bottom: 4px;
-      }
-
-      .table-empty-hint {
-        font-size: 0.85rem;
-        color: var(--muted);
-        max-width: 320px;
-      }
-
-      /* Hide empty-state when member rows exist */
-      .table-card:has(tr[data-member]) .table-empty-state {
-        display: none;
-      }
-
-      .schedule-table {
-        margin: 0;
-      }
-
-      .schedule-table th {
-        background: var(--night);
-        color: #f8f1e5;
-        padding: 12px 14px;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        font-size: 0.72rem;
-        border: none;
-        position: sticky;
-        top: 0;
-        z-index: 2;
-      }
-
-      .schedule-table th,
-      .schedule-table td {
-        border-right: 1px solid rgba(17, 19, 27, 0.08);
-      }
-
-      .schedule-table th:last-child,
-      .schedule-table td:last-child {
-        border-right: none;
-      }
-
-      .schedule-table th .day-label {
-        display: block;
-      }
-
-      .schedule-table th .day-date {
-        display: block;
-        text-transform: none;
-        letter-spacing: 0.04em;
-        font-size: 14px;
-        color: rgba(248, 241, 229, 0.7);
-      }
-
-      .schedule-table td {
-        padding: 10px 8px;
-        border-color: rgba(17, 19, 27, 0.08);
-        font-weight: 500;
-        font-size: 0.95rem;
-        transition: background 0.15s ease;
-      }
-
-      .schedule-table tbody td {
-        height: 88px;
-      }
-
-      .schedule-table tbody tr:hover td {
-        background: rgba(244, 163, 64, 0.08);
-      }
-
-      .schedule-table tbody tr[data-row-type="events"]:hover td {
-        background: rgba(10, 79, 110, 0.06);
-      }
-
-      .schedule-table td[data-day]:hover {
-        background: rgba(244, 163, 64, 0.14);
-        cursor: pointer;
-      }
-
-      .schedule-table td.cell-active {
-        outline: 2px solid var(--ocean);
-        outline-offset: -2px;
-        background: rgba(10, 79, 110, 0.06);
-      }
-
-      @keyframes cellFlash {
-        0% { background: rgba(79, 124, 88, 0.35); }
-        100% { background: transparent; }
-      }
-
-      .schedule-table td.cell-flash {
-        animation: cellFlash 1.2s ease-out;
-      }
-
-      .schedule-table tr[data-row-type="events"] td {
-        color: #0f172a;
-      }
-
-      .event-item {
-        font-size: 1rem;
-        font-weight: 500;
-        color: #0f172a;
-      }
-
-      .schedule-table td.stand-vz-cell {
-        font-size: 0.95rem;
-      }
-
-      .event-item .event-time {
-        font-weight: 600;
-      }
-
-      .time-range {
-        font-size: 0.95rem;
-      }
-
-      .entry-line {
-        border-radius: 6px;
-        cursor: pointer;
-      }
-
-      .entry-line:hover {
-        background: rgba(10, 79, 110, 0.08);
-      }
-
-      .entry-add-btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        min-height: 28px;
-        margin-top: 6px;
-        padding: 0.2rem 0.45rem;
-        border: 1px solid rgba(10, 79, 110, 0.22);
-        border-radius: 6px;
-        background: rgba(255, 255, 255, 0.72);
-        color: var(--ocean);
-        font-size: 0.78rem;
-        font-weight: 600;
-        line-height: 1;
-        cursor: pointer;
-        opacity: 0;
-        pointer-events: none;
-        transform: translateY(-2px);
-        transition:
-          opacity 0.15s ease,
-          transform 0.15s ease,
-          background 0.15s ease,
-          color 0.15s ease;
-      }
-
-      .schedule-table td[data-day]:hover .entry-add-btn,
-      .schedule-table td[data-day]:focus-within .entry-add-btn,
-      .schedule-table td.cell-active .entry-add-btn {
-        opacity: 1;
-        pointer-events: auto;
-        transform: translateY(0);
-      }
-
-      .entry-add-btn:hover {
-        background: var(--ocean);
-        color: #fffdf8;
-      }
-
-      .schedule-table th:first-child,
-      .schedule-table th:last-child,
-      .schedule-table td:first-child,
-      .schedule-table td:last-child {
-        vertical-align: middle;
-      }
-
-      .schedule-table th.std-sum-col {
-        width: 6.4rem;
-      }
-
-      .total-cell.total-ok {
-        color: var(--moss);
-      }
-
-      .total-cell.total-under {
-        color: #b5730a;
-      }
-
-      .total-cell.total-over {
-        color: var(--rose);
-      }
-
-      .schedule-table th.stand-vz-col {
-        font-size: 0.85rem;
-        width: 5rem;
-      }
-
-      .shift-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        padding: 0.35rem 0.6rem;
-        border-radius: 999px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #0f172a;
-        background: rgba(15, 23, 42, 0.08);
-      }
-
-      .shift-morning {
-        background: rgba(244, 163, 64, 0.25);
-        color: #7a3e00;
-      }
-
-      .shift-afternoon {
-        background: rgba(79, 124, 88, 0.2);
-        color: #1f4a2a;
-      }
-
-      .shift-night {
-        background: rgba(10, 79, 110, 0.2);
-        color: #0a3a52;
-      }
-
-      .shift-off {
-        background: rgba(227, 108, 91, 0.2);
-        color: #7b2e20;
-      }
-
-      .avatar-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        background: var(--sun);
-      }
-
-      .legend {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-      }
-
-      .legend-item {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.85rem;
-        color: var(--muted);
-      }
-
-      .duration-text {
-        font-size: 0.85rem;
-        font-style: italic;
-      }
-
-      .schedule-table .text-muted.small:not(.w-100) {
-        color: var(--ocean) !important;
-        font-size: 0.72rem !important;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        margin-top: 2px;
-      }
-
-      /* ===== Legend ===== */
-      .legend-block {
-        border: 1px dashed rgba(17, 19, 27, 0.18);
-        border-radius: 14px;
-        padding: 12px 16px;
-        background: rgba(255, 255, 255, 0.7);
-      }
-
-      .legend-title {
-        font-size: 0.68rem;
-        text-transform: uppercase;
-        letter-spacing: 0.14em;
-        color: var(--muted);
-        font-weight: 600;
-        margin-bottom: 6px;
-      }
-
-      .legend-content {
-        min-height: 48px;
-        border-radius: 10px;
-        padding: 8px 10px;
-        border: 1px solid rgba(17, 19, 27, 0.10);
-        background: #fffdf8;
-        color: var(--ink);
-        font-size: 0.9rem;
-      }
-
-      .legend-content:empty::before {
-        content: attr(data-placeholder);
-        color: var(--muted);
-      }
-
-      /* ===== Toolbar (desktop-style, full-width) ===== */
-      .toolbar {
-        display: flex;
-        align-items: center;
-        gap: 2px;
-        padding: 0 16px;
-        height: 48px;
-        background: var(--night);
-        color: #f8f1e5;
-        position: sticky;
-        top: 0;
-        z-index: 100;
-        box-shadow: 0 2px 12px rgba(14, 18, 41, 0.18);
-        margin-bottom: 20px;
-      }
-
-      .toolbar-brand {
-        font-size: 0.9rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        color: #f8f1e5;
-        margin-right: 8px;
-        user-select: none;
-        white-space: nowrap;
-      }
-
-      .toolbar-spacer {
-        flex: 1;
-      }
-
-      .toolbar-divider {
-        width: 1px;
-        height: 20px;
-        background: rgba(248, 241, 229, 0.2);
-        margin: 0 8px;
-        flex-shrink: 0;
-      }
-
-      .btn-tool {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        border: none;
-        background: transparent;
-        color: rgba(248, 241, 229, 0.6);
-        cursor: pointer;
-        transition: all 0.15s ease;
-        position: relative;
-        flex-shrink: 0;
-      }
-
-      .btn-tool:hover {
-        background: rgba(248, 241, 229, 0.12);
-        color: #f8f1e5;
-      }
-
-      .btn-tool:active {
-        background: rgba(248, 241, 229, 0.20);
-      }
-
-      .btn-tool:disabled {
-        opacity: 0.30;
-        cursor: default;
-      }
-
-      .btn-tool:disabled:hover {
-        background: transparent;
-        color: rgba(248, 241, 229, 0.6);
-      }
-
-      .toolbar-icon {
-        width: 19px;
-        height: 19px;
-        flex-shrink: 0;
-      }
-
-      .toolbar-icon-sm {
-        width: 13px;
-        height: 13px;
-        flex-shrink: 0;
-        color: rgba(248, 241, 229, 0.5);
-      }
-
-      .filename-group {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        background: rgba(248, 241, 229, 0.10);
-        border-radius: 8px;
-        padding: 0 10px;
-        height: 32px;
-        transition: background 0.15s ease;
-      }
-
-      .filename-group:focus-within {
-        background: rgba(248, 241, 229, 0.18);
-      }
-
-      .filename-group .filename-input {
-        border: none;
-        background: transparent;
-        box-shadow: none;
-        outline: none;
-        padding: 0;
-        width: 140px;
-        font-size: 0.82rem;
-        font-weight: 500;
-        color: #f8f1e5;
-        font-family: "IBM Plex Mono", monospace;
-      }
-
-      .filename-group .filename-input::placeholder {
-        color: rgba(248, 241, 229, 0.4);
-      }
-
-      /* ===== Form Buttons ===== */
-      .btn-primary {
-        background: var(--night);
-        border-color: var(--night);
-        box-shadow: 0 8px 16px rgba(21, 26, 46, 0.22);
-        transition: all 0.18s ease;
-      }
-
-      .btn-primary:hover {
-        background: #0e1224;
-        border-color: #0e1224;
-        transform: translateY(-1px);
-        box-shadow: 0 10px 20px rgba(21, 26, 46, 0.28);
-      }
-
-      .btn-outline-dark {
-        border-radius: 10px;
-        transition: all 0.18s ease;
-      }
-
-      .btn-outline-dark:hover {
-        background: var(--night);
-        color: #f8f1e5;
-      }
-
-      .btn-outline-danger {
-        border-radius: 10px;
-        transition: all 0.18s ease;
-      }
-
-      .form-control:focus,
-      .form-select:focus {
-        border-color: var(--ocean);
-        box-shadow: 0 0 0 3px rgba(10, 79, 110, 0.15);
-      }
-
-      .form-control.is-invalid {
-        border-color: var(--rose);
-        background: rgba(227, 108, 91, 0.06);
-      }
-
-      .form-control.is-invalid:focus {
-        border-color: var(--rose);
-        box-shadow: 0 0 0 3px rgba(227, 108, 91, 0.18);
-      }
-
-      .action-buttons {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-
-      .action-buttons .btn {
-        flex: 1 1 140px;
-        border-radius: 10px;
-        font-size: 0.88rem;
-        font-weight: 500;
-      }
-
-      .action-buttons .btn-primary {
-        flex-basis: 100%;
-      }
-
-      /* ===== Animations ===== */
-      .fade-in {
-        animation: fadeIn 0.8s ease forwards;
-      }
-
-      .stagger {
-        opacity: 0;
-        transform: translateY(16px);
-        animation: rise 0.7s ease forwards;
-      }
-
-      .stagger:nth-child(1) {
-        animation-delay: 0.1s;
-      }
-      .stagger:nth-child(2) {
-        animation-delay: 0.2s;
-      }
-      .stagger:nth-child(3) {
-        animation-delay: 0.3s;
-      }
-
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
-      }
-
-      @keyframes rise {
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      /* ===== Responsive ===== */
-      @media (max-width: 768px) {
-        .panel {
-          padding: 16px;
-        }
-
-        .toolbar {
-          padding: 0 8px;
-          height: 44px;
-          overflow-x: auto;
-        }
-
-        .toolbar-brand {
-          display: none;
-        }
-
-        .btn-tool {
-          width: 30px;
-          height: 30px;
-        }
-
-        .filename-group .filename-input {
-          width: 90px;
-        }
-
-        .schedule-table tbody td {
-          height: 64px;
-        }
-      }
-
-      /* ===== Print / PDF ===== */
-      body.pdf-export-mode {
-        background: #ffffff;
-        color: #0f172a;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-
-      body.pdf-export-mode .panel,
-      body.pdf-export-mode .legend,
-      body.pdf-export-mode .toolbar,
-      body.pdf-export-mode .table-empty-state,
-      body.pdf-export-mode form,
-      body.pdf-export-mode #pdfBtn,
-      body.pdf-export-mode #clearBtn {
-        display: none !important;
-      }
-
-      body.pdf-export-mode #printContent {
-        width: var(--print-sheet-width);
-        max-width: var(--print-sheet-width);
-        padding-bottom: 0 !important;
-        margin: 0 auto;
-        zoom: var(--print-scale);
-      }
-
-      body.pdf-export-mode .container-fluid {
-        max-width: 100% !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-      }
-
-      body.pdf-export-mode .row {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-      }
-
-      body.pdf-export-mode .col-lg-4 {
-        display: none !important;
-      }
-
-      body.pdf-export-mode .col-lg-8 {
-        flex: 0 0 100% !important;
-        max-width: 100% !important;
-      }
-
-      body.pdf-export-mode .table-card {
-        box-shadow: 0 0 0 1px rgba(17, 19, 27, 0.12);
-        border: 1px solid rgba(17, 19, 27, 0.12);
-        background: #ffffff;
-        border-radius: 16px;
-        width: 100%;
-      }
-
-      body.pdf-export-mode .table-responsive {
-        overflow: visible !important;
-      }
-
-      body.pdf-export-mode .legend-block {
-        border: 1px dashed rgba(17, 19, 27, 0.35);
-        background: #ffffff;
-        page-break-inside: avoid;
-        font-size: 12px;
-      }
-
-      body.pdf-export-mode .legend-block.is-empty {
-        display: none !important;
-      }
-
-      body.pdf-export-mode .legend-content {
-        border: 1px solid rgba(17, 19, 27, 0.2);
-        background: #ffffff;
-      }
-
-      body.pdf-export-mode .schedule-table {
-        font-size: 10px;
-        width: 100%;
-        table-layout: fixed;
-      }
-
-      body.pdf-export-mode .schedule-table th {
-        background: var(--night) !important;
-        color: #f8f1e5 !important;
-        border: none !important;
-        padding: 8px 6px !important;
-        font-size: 16px !important;
-      }
-
-      body.pdf-export-mode .schedule-table td {
-        padding: 6px 6px !important;
-        border-color: rgba(17, 19, 27, 0.12) !important;
-        vertical-align: top;
-      }
-
-      body.pdf-export-mode .schedule-table td .fw-semibold {
-        font-size: 16px;
-      }
-
-      body.pdf-export-mode .schedule-table td:first-child strong {
-        font-size: 18px;
-      }
-
-      body.pdf-export-mode .event-item {
-        font-size: 16px;
-      }
-
-      body.pdf-export-mode .schedule-table td .fw-semibold.time-range {
-        font-size: 18px;
-      }
-
-      body.pdf-export-mode .duration-text {
-        font-size: 14px;
-        font-style: italic;
-      }
-
-      body.pdf-export-mode .schedule-table th.stand-vz-col {
-        font-size: 14px !important;
-        width: 80px !important;
-      }
-
-      body.pdf-export-mode .schedule-table td.stand-vz-cell {
-        font-size: 16px;
-      }
-
-      body.pdf-export-mode .schedule-table tbody tr:nth-child(even) td {
-        background: #f7f3ec;
-      }
-
-      @media print {
-        @page {
-          size: A4 landscape;
-          margin: 10mm;
-        }
-
-        html,
-        body {
-          font-size: 12px;
-        }
-
-        body {
-          background: #ffffff;
-          color: #0f172a;
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
-        }
-
-        .panel,
-        .legend,
-        .toolbar,
-        .table-empty-state,
-        form,
-        #pdfBtn,
-        #clearBtn {
-          display: none !important;
-        }
-
-        #printContent {
-          zoom: var(--print-scale);
-        }
-
-        main {
-          padding-bottom: 0 !important;
-        }
-
-        .container-fluid {
-          max-width: 100% !important;
-          padding-left: 0 !important;
-          padding-right: 0 !important;
-        }
-
-        .row {
-          margin-left: 0 !important;
-          margin-right: 0 !important;
-        }
-
-        .col-lg-4 {
-          display: none !important;
-        }
-
-        .col-lg-8 {
-          flex: 0 0 100% !important;
-          max-width: 100% !important;
-        }
-
-        .table-card {
-          box-shadow: 0 0 0 1px rgba(17, 19, 27, 0.12);
-          border: 1px solid rgba(17, 19, 27, 0.12);
-          background: #ffffff;
-          border-radius: 16px;
-          width: 100%;
-        }
-
-        .table-responsive {
-          overflow: visible !important;
-        }
-
-        .legend-block {
-          border: 1px dashed rgba(17, 19, 27, 0.35);
-          background: #ffffff;
-          page-break-inside: avoid;
-        }
-
-        .legend-block.is-empty {
-          display: none !important;
-        }
-
-        .legend-content {
-          border: 1px solid rgba(17, 19, 27, 0.2);
-          background: #ffffff;
-        }
-
-        .legend-block {
-          font-size: 12px;
-        }
-
-        .schedule-table {
-          font-size: 10px;
-          width: 100%;
-          table-layout: fixed;
-        }
-
-        .schedule-table th {
-          background: var(--night) !important;
-          color: #f8f1e5 !important;
-          border: none !important;
-          padding: 8px 6px !important;
-          font-size: 16px !important;
-        }
-
-        .schedule-table td {
-          padding: 6px 6px !important;
-          border-color: rgba(17, 19, 27, 0.12) !important;
-          vertical-align: top;
-        }
-
-        .schedule-table td .fw-semibold {
-          font-size: 16px;
-        }
-
-        .schedule-table td:first-child strong {
-          font-size: 18px;
-        }
-
-        .event-item {
-          font-size: 16px;
-        }
-
-        .schedule-table td .fw-semibold.time-range {
-          font-size: 18px;
-        }
-
-        .duration-text {
-          font-size: 14px;
-          font-style: italic;
-        }
-
-        .schedule-table th.stand-vz-col {
-          font-size: 14px !important;
-          width: 80px !important;
-        }
-
-        .schedule-table td.stand-vz-cell {
-          font-size: 16px;
-        }
-
-        .schedule-table tbody tr:nth-child(even) td {
-          background: #f7f3ec;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/schedule.css" />
+    <link
+      rel="stylesheet"
+      href="css/print.css"
+      media="print"
+      id="printStyles"
+    />
   </head>
   <body>
     <div class="toolbar" id="toolbar">
       <div class="toolbar-brand">Dienstplan</div>
       <div class="toolbar-divider"></div>
-      <button class="btn-tool" type="button" id="clearBtn" title="Woche leeren" aria-label="Woche leeren">
-        <svg class="toolbar-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 6h10M8 6V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2M6 6l1 11a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1l1-11"/></svg>
+      <button
+        class="btn-tool"
+        type="button"
+        id="clearBtn"
+        title="Woche leeren"
+        aria-label="Woche leeren"
+      >
+        <svg
+          class="toolbar-icon"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path
+            d="M5 6h10M8 6V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2M6 6l1 11a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1l1-11"
+          />
+        </svg>
       </button>
-      <button class="btn-tool" type="button" id="pdfBtn" title="PDF exportieren" aria-label="PDF exportieren">
-        <svg class="toolbar-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h9l5 5v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M12 2v5h5"/><text x="6" y="16" font-size="6" fill="currentColor" stroke="none" font-weight="700">PDF</text></svg>
+      <button
+        class="btn-tool"
+        type="button"
+        id="pdfBtn"
+        title="PDF exportieren"
+        aria-label="PDF exportieren"
+      >
+        <svg
+          class="toolbar-icon"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path
+            d="M3 2h9l5 5v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"
+          />
+          <path d="M12 2v5h5" />
+          <text
+            x="6"
+            y="16"
+            font-size="6"
+            fill="currentColor"
+            stroke="none"
+            font-weight="700"
+          >
+            PDF
+          </text>
+        </svg>
       </button>
-      <button class="btn-tool" type="button" id="csvExportBtn" title="CSV exportieren" aria-label="CSV exportieren">
-        <svg class="toolbar-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h9l5 5v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M12 2v5h5"/><path d="M6 11h8M6 14h8M6 17h5"/></svg>
+      <button
+        class="btn-tool"
+        type="button"
+        id="csvExportBtn"
+        title="CSV exportieren"
+        aria-label="CSV exportieren"
+      >
+        <svg
+          class="toolbar-icon"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path
+            d="M3 2h9l5 5v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"
+          />
+          <path d="M12 2v5h5" />
+          <path d="M6 11h8M6 14h8M6 17h5" />
+        </svg>
       </button>
-      <button class="btn-tool" type="button" id="csvImportBtn" title="CSV importieren" aria-label="CSV importieren">
-        <svg class="toolbar-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h9l5 5v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M12 2v5h5"/><path d="M10 12v5M7.5 14.5L10 12l2.5 2.5"/></svg>
+      <button
+        class="btn-tool"
+        type="button"
+        id="csvImportBtn"
+        title="CSV importieren"
+        aria-label="CSV importieren"
+      >
+        <svg
+          class="toolbar-icon"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path
+            d="M3 2h9l5 5v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"
+          />
+          <path d="M12 2v5h5" />
+          <path d="M10 12v5M7.5 14.5L10 12l2.5 2.5" />
+        </svg>
       </button>
-      <button class="btn-tool" type="button" id="saveBtn" title="Speichern" aria-label="Speichern" disabled>
-        <svg class="toolbar-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h11l3 3v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M6 2v5h7V2M6 12h8v6H6z"/></svg>
+      <button
+        class="btn-tool"
+        type="button"
+        id="saveBtn"
+        title="Speichern"
+        aria-label="Speichern"
+        disabled
+      >
+        <svg
+          class="toolbar-icon"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path
+            d="M3 2h11l3 3v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"
+          />
+          <path d="M6 2v5h7V2M6 12h8v6H6z" />
+        </svg>
       </button>
-      <input class="d-none" id="csvFileInput" type="file" accept=".csv,text/csv" />
+      <input
+        class="d-none"
+        id="csvFileInput"
+        type="file"
+        accept=".csv,text/csv"
+      />
       <div class="toolbar-spacer"></div>
       <div class="filename-group">
-        <svg class="toolbar-icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1.5h5L13 5.5v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"/><path d="M9 1.5V5.5h4"/></svg>
-        <input class="filename-input" id="exportFilename" placeholder="Dateiname…" aria-label="Dateiname" />
+        <svg
+          class="toolbar-icon-sm"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path
+            d="M4 1.5h5L13 5.5v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"
+          />
+          <path d="M9 1.5V5.5h4" />
+        </svg>
+        <input
+          class="filename-input"
+          id="exportFilename"
+          placeholder="Dateiname…"
+          aria-label="Dateiname"
+        />
       </div>
     </div>
     <main class="container-fluid pb-5 px-4" id="printContent">
       <div class="row g-4 mb-4">
         <div class="col-lg-4">
           <div class="panel h-100">
-            <h2 class="h6 fw-semibold mb-3 text-uppercase" style="letter-spacing: 0.06em; color: var(--muted);">Dienst hinzufügen</h2>
+            <h2 class="h6 fw-semibold mb-3 text-uppercase panel-title">
+              Dienst hinzufügen
+            </h2>
             <div class="form-section">
               <div class="form-section-title mb-2">Wocheneinstellungen</div>
               <div class="week-config">
@@ -1029,13 +181,25 @@
                     >Kalenderwoche</label
                   >
                   <div class="week-nav">
-                    <button type="button" class="btn btn-week-nav" id="weekPrevBtn" title="Vorherige Woche">‹</button>
+                    <button
+                      type="button"
+                      class="btn btn-week-nav"
+                      id="weekPrevBtn"
+                      title="Vorherige Woche"
+                    >
+                      ‹
+                    </button>
                     <input class="form-control" id="weekSelect" type="week" />
-                    <button type="button" class="btn btn-week-nav" id="weekNextBtn" title="Nächste Woche">›</button>
+                    <button
+                      type="button"
+                      class="btn btn-week-nav"
+                      id="weekNextBtn"
+                      title="Nächste Woche"
+                    >
+                      ›
+                    </button>
                   </div>
-                  <div class="form-text">
-                    Gilt für den gesamten Wochenplan.
-                  </div>
+                  <div class="form-text">Gilt für den gesamten Wochenplan.</div>
                 </div>
               </div>
             </div>
@@ -1098,9 +262,7 @@
                       pattern="^[0-9]+(?:[.,][0-9]{1,2})?$"
                       disabled
                     />
-                    <div class="form-text">
-                      Nur bei Urlaub/Krank/Feiertag.
-                    </div>
+                    <div class="form-text">Nur bei Urlaub/Krank/Feiertag.</div>
                   </div>
                   <div class="col-12">
                     <label class="form-label" for="location"
@@ -1115,7 +277,9 @@
                 </div>
               </div>
               <details class="form-section form-details">
-                <summary class="form-section-title d-flex align-items-center justify-content-between">
+                <summary
+                  class="form-section-title d-flex align-items-center justify-content-between"
+                >
                   <span>Ereignis (optional)</span>
                 </summary>
                 <div class="mt-3">
@@ -1131,7 +295,9 @@
                   </div>
                   <div class="row g-3">
                     <div class="col-12">
-                      <label class="form-label" for="eventTitle">Ereignis</label>
+                      <label class="form-label" for="eventTitle"
+                        >Ereignis</label
+                      >
                       <textarea
                         class="form-control"
                         id="eventTitle"
@@ -1140,7 +306,8 @@
                         disabled
                       ></textarea>
                       <div class="form-text">
-                        Optional: Start- und Endzeit setzen für feste Slots. Mehrzeilig, <strong>**Fett**</strong>.
+                        Optional: Start- und Endzeit setzen für feste Slots.
+                        Mehrzeilig, <strong>**Fett**</strong>.
                       </div>
                     </div>
                   </div>
@@ -1153,11 +320,15 @@
                     type="checkbox"
                     id="allDaysToggle"
                   />
-                  <label class="form-check-label" for="allDaysToggle" style="font-size: 0.85rem;">
+                  <label class="form-check-label" for="allDaysToggle">
                     Auf alle Tage anwenden
                   </label>
                 </div>
-                <button class="btn btn-primary flex-grow-1" type="submit" id="submitBtn">
+                <button
+                  class="btn btn-primary flex-grow-1"
+                  type="submit"
+                  id="submitBtn"
+                >
                   Dienst hinzufügen
                 </button>
                 <button
@@ -1180,7 +351,12 @@
                   <tr>
                     <th>Mitarbeiter</th>
                     <!-- Stand VZ: intentionally left empty — placeholder for contracted weekly hours (Vollzeit-Äquivalent), populated externally -->
-                    <th class="stand-vz-col" title="Verfügbare Arbeitszeit pro Woche (Vollzeit-Äquivalent)">Stand VZ</th>
+                    <th
+                      class="stand-vz-col"
+                      title="Verfügbare Arbeitszeit pro Woche (Vollzeit-Äquivalent)"
+                    >
+                      Stand VZ
+                    </th>
                     <th data-day="Montag">
                       <span class="day-label">Montag</span>
                       <span class="day-date d-none"></span>
@@ -1210,7 +386,10 @@
             <div class="table-empty-state" id="emptyState">
               <div class="table-empty-icon">＋</div>
               <div class="table-empty-title">Noch keine Einträge</div>
-              <div class="table-empty-hint">Füge links einen Dienst hinzu oder klicke auf eine Zelle, um zu starten.</div>
+              <div class="table-empty-hint">
+                Füge links einen Dienst hinzu oder klicke auf eine Zelle, um zu
+                starten.
+              </div>
             </div>
           </div>
         </div>

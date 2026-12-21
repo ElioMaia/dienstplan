@@ -1,0 +1,35 @@
+/* ===== Base & Layout ===== */
+:root {
+  --ink: #11131b;
+  --muted: #5b6475;
+  --paper: #f6f2ea;
+  --sand: #ede5d6;
+  --ocean: #0a4f6e;
+  --sun: #f4a340;
+  --moss: #4f7c58;
+  --rose: #e36c5b;
+  --night: #151a2e;
+  --print-scale: 1;
+  --print-sheet-width: auto;
+}
+
+body {
+  font-family: "Space Grotesk", sans-serif;
+  color: var(--ink);
+  background: radial-gradient(
+    circle at 15% 15%,
+    #ffffff 0%,
+    #f8f1e5 38%,
+    #efe2cf 100%
+  );
+  min-height: 100vh;
+}
+
+.panel {
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  box-shadow: 0 18px 40px rgba(14, 18, 41, 0.1);
+  padding: 22px;
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(17, 19, 27, 0.08);
+}
