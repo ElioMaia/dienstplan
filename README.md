@@ -1,112 +1,113 @@
 # Dienstplan
 
-Werkzeug zur Erstellung wöchentlicher Dienstpläne (Montag–Freitag).
-Die Daten verbleiben lokal im Browser und werden nicht an einen Server gesendet.
+Mit Dienstplan erstellst du Wochenpläne von Montag bis Freitag. Öffne
+`index.html` direkt im Browser. Die Ordner `js/` und `css/` müssen neben der
+HTML-Datei liegen. Für die Nutzung brauchst du weder Node.js noch einen Server.
 
-## Features
+**Speichere den Plan vor dem Schließen als CSV.** Die Plandaten bleiben im
+Arbeitsspeicher des Browsers. Für die Darstellung lädt die Seite Bootstrap
+und Schriftarten von externen Anbietern.
 
-- **Dienstplan-Tabelle** mit Mitarbeiterzeilen und Tagesspalten (Mo–Fr)
-- **Eintragstypen**: Dienst (mit Start-/Endzeit), Urlaub, Krank, Feiertag
-- **Mehrere Dienste pro Tag**: bestehende Dienstzeilen anklicken zum Bearbeiten, erneut anklicken zum Abwählen; `+ Weiterer Dienst` erscheint beim Hover/Fokus in der Zelle
-- **Pausenregel**: automatische 30-min Abzug bei über 6 Stunden
-- **Ereignisse**: ganztägige oder zeitgebundene, mehrzeilige Ereignisse pro Tag
-- **Stundensumme** pro Mitarbeiter
-- **Woche-Navigation**: Vor/Zurück-Buttons + Kalenderwochen-Auswahl
-- **Smart Endzeit**: automatisch Start + 7,8h + 30min Pause beim Setzen der Startzeit
-- **Member-Autocomplete**: bereits eingegebene Namen erscheinen als Vorschlag
-- **Auf alle Tage anwenden**: ein Eintrag für alle 5 Tage in einem Submit
-- **Zell-Highlight**: Klick auf eine Zelle markiert sie; erneuter Klick entfernt die Markierung
-- **Flash-Feedback**: eingetragene Zellen blinken grün nach dem Hinzufügen
-- **Tastatur-Shortcuts**: Esc = Formular zurücksetzen, Ctrl/Cmd+Backspace = Woche leeren
-- **Zeit-Validierung**: roter Rahmen bei Endzeit < Startzeit
-- **CSV-Import/Export**: mit automatischer Dateinamen-Übernahme; ausgewählte Formular-Edits werden vor Export/Speichern übernommen
-- **Speichern**: schreibt in unterstützten Browsern zurück in die importierte CSV-Datei; sonst Save-As/Download mit aktuellem Dateinamen
-- **PDF-Export**: A4 Landscape mit Skalierung
-- **Kompakte Toolbar**: feste Icon-Leiste für Leeren, PDF, CSV, Import, Speichern und Dateiname
-- **Druckoptimierte Darstellung**: Formular und Toolbar werden im Druck ausgeblendet
-- **Legende/Zusatzinfos**: bearbeitbarer Bereich unter der Tabelle
+## Einen Plan bearbeiten
 
-## Dateistruktur
+- Wähle die Kalenderwoche und trage Teammitglied, Tag und Dienst ein.
+  Die Pfeile ändern die Datumsüberschriften des aktuellen Plans.
+- Beim Eingeben der Startzeit schlägt die App eine Endzeit nach 7 Stunden
+  und 48 Minuten Arbeit plus 30 Minuten Pause vor, sofern sie am selben Tag liegt.
+  Beide Zeiten dürfen auch leer bleiben.
+- Mit **Auf alle Tage anwenden** erstellst du einen Eintrag für alle fünf Tage.
+- Klicke einen Eintrag an, um ihn zu ändern oder zu löschen. Ein erneuter
+  Klick hebt die Auswahl auf. Änderungen an Tag oder Teammitglied verschieben
+  den Eintrag. Über **+ Weiterer Dienst** ergänzt du einen zweiten Dienst.
+- **Urlaub**, **Krank** und **Feiertag** ersetzen die Dienste des jeweiligen
+  Tages. Umgekehrt ersetzt ein Dienst eine Abwesenheit. Die voreingestellte
+  Tagesarbeitszeit von 7,8 Stunden lässt sich pro Abwesenheit ändern.
+- Ereignisse können ganztägig oder zeitgebunden sein. Der Titel unterstützt
+  Zeilenumbrüche und `**Fettdruck**`. Die Legende unter der Tabelle ist editierbar.
+- Außerhalb von Eingabefeldern setzt **Esc** das Formular zurück.
+  **Strg/Cmd + Rücktaste** leert die Woche nach Bestätigung.
 
+## Stunden und Pausen
+
+Ab 30 Minuten Abstand beginnt ein neuer Arbeitsblock. Bei mehr als sechs
+Stunden Arbeitszeit in einem Block zieht die App einmal 30 Minuten ab.
+Die Pause erscheint beim Dienst, der die Grenze überschreitet. Ist dieser
+Dienst kürzer als 30 Minuten, verteilt sich der restliche Abzug rückwärts
+auf vorherige Dienste desselben Blocks.
+
+So verteilt sich die Pause auf zwei direkt aufeinanderfolgende Dienste.
+
+| Dienst        | Brutto | Pausenabzug | Netto |
+| ------------- | -----: | ----------: | ----: |
+| 08:00–14:00   |   6:00 |        0:15 |  5:45 |
+| 14:00–14:15   |   0:15 |        0:15 |  0:00 |
+| **Insgesamt** |   6:15 |        0:30 |  5:45 |
+
+Die Wochensumme erscheint, sobald für alle fünf Tage anrechenbare Einträge
+vorliegen. Das Wochenziel beträgt 39 Stunden mit 30 Minuten Toleranz.
+Die Tabelle und der CSV-Export verwenden dieselben Nettominuten.
+Der Export rundet Dezimalstunden je Eintrag auf zwei Nachkommastellen.
+
+## CSV und Druck
+
+- **CSV exportieren** lädt eine Kopie herunter. **Speichern** steht nach dem
+  Import zur Verfügung. Unterstützt der Browser das direkte Schreiben und
+  erteilst du die Freigabe, wird die importierte Datei aktualisiert. Sonst
+  nutzt die App einen Speicherdialog oder Download.
+- Beide Aktionen übernehmen gültige Änderungen am ausgewählten Eintrag.
+  Einen neuen Eintrag musst du vorher über das Formular hinzufügen.
+- Ein erfolgreicher Import ersetzt den Plan samt Kalenderwoche und Legende.
+  Bei einem Lesefehler oder ungültigen Daten bleiben der bisherige Plan,
+  die Auswahl und das Speicherziel erhalten.
+- CSV-Dateien verwenden UTF-8 und eine Kopfzeile. Der Export trennt Felder
+  mit Semikolon. Der Import unterstützt auch Komma, ältere Tabellen ohne
+  Typ-Spalte und ältere Exporte mit einer zusätzlichen Spalte für Fehlzeiten.
+- Start- und Endzeit müssen gemeinsam gesetzt sein und am selben Tag liegen.
+  Ungültige Zeiten, unbekannte Wochentage oder widersprüchliche Abwesenheiten
+  führen zum Abbruch des Imports. Die Legende behält einfache Textformatierung,
+  Absätze und Listen. HTML-Attribute werden beim Import entfernt.
+- **PDF exportieren** öffnet den Druckdialog für A4 im Querformat. Die App
+  skaliert den Plan und blendet Formular und Werkzeugleiste aus.
+
+## Projektstruktur
+
+| Pfad                         | Aufgabe                                                          |
+| ---------------------------- | ---------------------------------------------------------------- |
+| `index.html`                 | Markup und Ladereihenfolge der Skripte                           |
+| `css/`                       | Basis, Bedienelemente, Tabelle und gemeinsames Drucklayout       |
+| `js/app.js`                  | Initialisierung, Aktualisierung der Ansicht und Tastaturkürzel   |
+| `js/config.js`               | Wochentage, Abwesenheitsarten, Arbeitszeit und Pausenvorgaben    |
+| `js/domain/`                 | Zeitangaben, ISO-Wochen, Validierung und Pausenberechnung        |
+| `js/state/schedule-store.js` | Dienste und Ereignisse anlegen, ändern, verschieben und löschen  |
+| `js/services/`               | CSV einlesen und erzeugen, Dateiaktionen und Druckvorbereitung   |
+| `js/ui/`                     | Formular, Auswahl, Tabelle, Textformatierung und Wochensteuerung |
+| `tests/`                     | Fachlogik, CSV-Kompatibilität und Bedienabläufe                  |
+
+Die Skripte verwenden den gemeinsamen Namensraum `window.Dienstplan`.
+`config.js` legt ihn an, `app.js` startet die Anwendung zum Schluss.
+Die Fachlogik arbeitet ohne DOM. Die aktuelle Auswahl gehört zum Editor.
+Der CSV-Import baut zunächst einen separaten Plan auf und ersetzt den
+aktiven Plan erst nach erfolgreicher Prüfung.
+
+## Entwicklung
+
+Für die Entwicklungswerkzeuge brauchst du npm und eine kompatible
+Node.js-Version, zum Beispiel Node.js 22 ab 22.22.2 oder Node.js 24 ab
+24.15.0. Installiere die Werkzeuge aus der Lockdatei und führe alle Prüfungen aus.
+
+```sh
+npm ci
+npm run check
 ```
-dienstplan/
-├── index.html          CSS, HTML, und <script>-Tags
-├── js/
-│   ├── time.js         Zeit-Parsing und Formatierung
-│   ├── break-rules.js  Pausenregel-Logik (Abzug, Block-Erkennung)
-│   ├── csv.js          CSV-Erzeugung, Parsing, HTML-Escaping
-│   ├── week.js         ISO-Woche-Navigation, Datumsformatierung
-│   ├── export.js       PDF-Export-Vorbereitung, Dateinamen-Hilfsfunktionen
-│   ├── state.js        Schedule-Daten, Edit-State, Active-Cell-Tracking
-│   ├── form.js         Formular-Reset, Validierung, Mode-Toggling
-│   ├── render.js       Tabellen-Rendering, Flash-Animation
-│   ├── import.js       CSV-Import-Verarbeitung
-│   └── app.js          Event-Listener, Initialisierung (Einstiegspunkt)
-└── LICENSE
-```
 
-## Architektur
+| Befehl                 | Aufgabe                                               |
+| ---------------------- | ----------------------------------------------------- |
+| `npm test`             | Tests mit dem Node.js-Test-Runner und jsdom ausführen |
+| `npm run lint`         | JavaScript mit ESLint prüfen                          |
+| `npm run format:check` | Formatierung mit Prettier prüfen                      |
+| `npm run format`       | Quelldateien und Tests formatieren                    |
 
-Die Anwendung verwendet ein IIFE-Modul-Pattern mit gemeinsamem Namespace
-`window.Dienstplan`. Jede Datei ist ein sofort-ausgeführter Funktionsausdruck
-(IIFE), der seine API an den Namespace exportiert.
-
-```js
-// js/time.js
-(function (D) {
-  "use strict";
-
-  function parseTimeToMinutes(value) { ... }
-  function formatHours(minutes) { ... }
-
-  D.Time = { parseTimeToMinutes, formatHours, ... };
-})(window.Dienstplan || (window.Dienstplan = {}));
-```
-
-### Module
-
-| Modul          | Datei               | Verantwortung                                                                                                                                                       |
-| -------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `D.Time`       | `js/time.js`        | `parseTimeToMinutes`, `calculateDurationMinutes`, `formatHours`, `formatHoursDecimal`, `formatHoursDecimalInput`, `formatTimeFromMinutes`                           |
-| `D.BreakRules` | `js/break-rules.js` | `DEFAULT_FULL_DAY_MINUTES`, `absenceTypes`, `getEntryWindowMinutes`, `applyBreakRule`, `calculateDayTotals`, `isAbsenceEntry`, `isTimedEntry`                       |
-| `D.Csv`        | `js/csv.js`         | `generateCsvContent`, `parseCsvText`, `parseCsvLine`, `escapeCsvValue`, `escapeHtml`, `formatEventTitle`                                                            |
-| `D.Week`       | `js/week.js`        | `parseWeekValue`, `getIsoWeekStartDate`, `formatDate`, `updateWeekdayHeaders`, `getIsoWeeksInYear`, `shiftWeek`, `weekDays`                                         |
-| `D.Export`     | `js/export.js`      | `getExportFilename`, `getExportBaseName`, `getPixelsPerMillimeter`, `preparePdfExport`, `syncLegendPrintState`                                                      |
-| `D.State`      | `js/state.js`       | `schedule`, `allDayEvents`, `eventEditState`, `entryEditState`, `addEntry`, `addAllDayEvent`, `setActiveCell`, `clearActiveCell`, `parseHoursToMinutes`             |
-| `D.Form`       | `js/form.js`        | `resetFormExceptMember`, `updateMemberDatalist`, `updateDeleteButtonState`, `updateEntryTypeMode`, `updateSubmitButtonText`, `toggleEventMode`, `validateTimeRange` |
-| `D.Render`     | `js/render.js`      | `renderTable` (mit `renderEventsRow`, `renderMemberRow`, `renderEntryCell`), `flashSubmittedCells`                                                                  |
-| `D.Import`     | `js/import.js`      | `processImportedFile`                                                                                                                                               |
-| Einstiegspunkt | `js/app.js`         | DOM-Referenzen, alle Event-Listener, Tastatur-Shortcuts, Initialisierung                                                                                            |
-
-### Abhängigkeiten
-
-```
-app.js → alle Module
-render.js → Time, BreakRules, Csv, Week
-import.js → BreakRules, Csv, Week, State, Render, Export
-form.js → BreakRules, State
-state.js → BreakRules, Time
-csv.js → Time, BreakRules, Week
-```
-
-Module hängen ihre öffentlichen APIs an `window.Dienstplan` und greifen über den
-gemeinsamen Namespace (`D.Time`, `D.Csv` usw.) auf andere Module zu. Nur `app.js`
-hält direkte DOM-Referenzen
-(`getElementById` etc.).
-
-## Verwendung
-
-Die App ist eine einzelne HTML-Datei ohne Build-Step oder Server.
-Einfach `index.html` im Browser öffnen (Chrome, Edge, Firefox, Safari).
-
-Direktes Überschreiben einer importierten CSV-Datei nutzt die File System Access
-API. Das funktioniert vor allem in Chrome/Edge und in der Regel nur über einen
-sicheren Kontext wie `localhost` oder HTTPS. Ohne diese API speichert die App
-per Save-As-Dialog oder Download-Fallback.
-
-## Technologie
-
-- **Bootstrap 5.3.2** (via CDN) für Layout und Formulare
-- **Space Grotesk** + **IBM Plex Mono** (via Google Fonts)
-- **Keine Build-Tools, keine Dependencies, kein Framework**
-- **Keine Server-Persistenz** — alle Daten leben im Speicher und müssen per CSV gespeichert werden
+Die UI-Tests laden das HTML und führen die lokalen Skripte in der Reihenfolge
+der Seite aus. Dateiauswahl und Druckdialog werden simuliert. Prüfe bei
+Änderungen an diesen Schnittstellen zusätzlich den CSV-Rundlauf und die
+Druckvorschau im Browser.
