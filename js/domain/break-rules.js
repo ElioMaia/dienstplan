@@ -38,14 +38,17 @@
       let netMinutes = null;
       if (isAbsenceEntry(entry)) {
         netMinutes = entry.absenceMinutes ?? DEFAULT_FULL_DAY_MINUTES;
-      } else if (start !== null && end !== null) {
-        netMinutes = D.Time.calculateDurationMinutes(entry.startTime, entry.endTime);
+      } else if (start !== null && end !== null && end >= start) {
+        netMinutes = end - start;
       }
       return { entry, start, end, netMinutes, showBreak: false };
     });
 
     const shifts = segments
-      .filter(({ entry, netMinutes }) => !isAbsenceEntry(entry) && netMinutes !== null)
+      .filter(
+        ({ entry, netMinutes }) =>
+          !isAbsenceEntry(entry) && netMinutes !== null,
+      )
       .sort((a, b) => a.start - b.start);
     let block = [];
     let blockEnd = 0;
@@ -55,14 +58,19 @@
         block = [];
       }
       block.push(shift);
-      blockEnd = Math.max(blockEnd, shift.start + shift.netMinutes);
+      blockEnd = Math.max(blockEnd, shift.end);
     }
     deductBreak(block);
 
     return {
       segments,
-      netMinutes: segments.reduce((sum, segment) => sum + (segment.netMinutes ?? 0), 0),
-      hasCountableEntry: segments.some((segment) => segment.netMinutes !== null),
+      netMinutes: segments.reduce(
+        (sum, segment) => sum + (segment.netMinutes ?? 0),
+        0,
+      ),
+      hasCountableEntry: segments.some(
+        (segment) => segment.netMinutes !== null,
+      ),
     };
   }
 

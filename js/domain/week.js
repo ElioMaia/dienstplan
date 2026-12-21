@@ -1,8 +1,6 @@
 (function (D) {
   "use strict";
 
-  const { weekDays } = D.Config;
-
   function parseWeekValue(value) {
     if (!/^\d{4}-W\d{2}$/.test(value)) return null;
     const [year, week] = value.split("-W").map(Number);
@@ -28,55 +26,16 @@
     return `${day}.${month}.${year}`;
   }
 
-  function updateWeekdayHeaders(weekValue, weekdayHeaders) {
-    const parsed = parseWeekValue(weekValue);
-    const headerMap = new Map(
-      weekdayHeaders.map((header) => [
-        header.getAttribute("data-day"),
-        header,
-      ]),
-    );
-    if (!parsed) {
-      weekDays.forEach((day) => {
-        const header = headerMap.get(day);
-        if (!header) {
-          return;
-        }
-        const dateSpan = header.querySelector(".day-date");
-        if (dateSpan) {
-          dateSpan.textContent = "";
-          dateSpan.classList.add("d-none");
-        }
-      });
-      return;
-    }
-
-    const monday = getIsoWeekStartDate(parsed.year, parsed.week);
-    weekDays.forEach((day, index) => {
-      const header = headerMap.get(day);
-      if (!header) {
-        return;
-      }
-      const current = new Date(monday);
-      current.setDate(monday.getDate() + index);
-      const dateSpan = header.querySelector(".day-date");
-      if (dateSpan) {
-        dateSpan.textContent = formatDate(current);
-        dateSpan.classList.remove("d-none");
-      }
-    });
-  }
-
   function getIsoWeeksInYear(year) {
     const start = getIsoWeekStartDate(year, 1);
     const next = getIsoWeekStartDate(year + 1, 1);
     return Math.round((next - start) / (7 * 24 * 60 * 60 * 1000));
   }
 
-  function shiftWeek(delta, weekInput, weekdayHeaders) {
-    const parsed = parseWeekValue(weekInput.value);
+  function shiftWeek(value, delta) {
+    const parsed = parseWeekValue(value);
     if (!parsed) {
-      return;
+      return value;
     }
     let newWeek = parsed.week + delta;
     let newYear = parsed.year;
@@ -88,17 +47,14 @@
       newWeek = 1;
     }
     const weekStr = String(newWeek).padStart(2, "0");
-    weekInput.value = `${newYear}-W${weekStr}`;
-    updateWeekdayHeaders(weekInput.value, weekdayHeaders);
+    return `${String(newYear).padStart(4, "0")}-W${weekStr}`;
   }
 
   D.Week = {
-    weekDays,
     parseWeekValue,
     getIsoWeekStartDate,
     formatDate,
-    updateWeekdayHeaders,
     getIsoWeeksInYear,
     shiftWeek,
   };
-})(window.Dienstplan || (window.Dienstplan = {}));
+})(window.Dienstplan);

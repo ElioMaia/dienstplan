@@ -8,14 +8,15 @@ test("ISO week counts follow the first Monday of adjacent ISO years", () => {
     assert.equal(Week.parseWeekValue(year + "-W53"), null);
   }
   assert.equal(Week.getIsoWeeksInYear(2026), 53);
-  assert.equal(Week.formatDate(Week.getIsoWeekStartDate(2025, 1)), "30.12.2024");
+  assert.equal(
+    Week.formatDate(Week.getIsoWeekStartDate(2025, 1)),
+    "30.12.2024",
+  );
   assert.equal(Week.parseWeekValue("2026-W00"), null);
 });
 
 test("navigate forwards and backwards over a year boundary", () => {
-  const input = { value: "2025-W52" };
-  Week.shiftWeek(1, input, []);
-  assert.equal(input.value, "2026-W01");
-  Week.shiftWeek(-1, input, []);
-  assert.equal(input.value, "2025-W52");
+  assert.equal(Week.shiftWeek("2025-W52", 1), "2026-W01");
+  assert.equal(Week.shiftWeek("2026-W01", -1), "2025-W52");
+  assert.equal(Week.shiftWeek("2026-W53", 1), "2027-W01");
 });

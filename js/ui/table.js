@@ -41,7 +41,10 @@
             time.textContent = timeLabel;
             item.append(time, " · ");
           }
-          item.insertAdjacentHTML("beforeend", formatEventTitle(eventData.title));
+          item.insertAdjacentHTML(
+            "beforeend",
+            formatEventTitle(eventData.title),
+          );
           item.setAttribute("data-event-index", String(index));
           cell.appendChild(item);
         });
@@ -144,7 +147,8 @@
         placeholder.textContent = "—";
         cell.appendChild(placeholder);
       } else {
-        const { segments, netMinutes, hasCountableEntry } = calculateDayTotals(entries);
+        const { segments, netMinutes, hasCountableEntry } =
+          calculateDayTotals(entries);
         if (!hasCountableEntry) {
           memberEligible = false;
         }
@@ -207,4 +211,4 @@
     renderTable,
     flashSubmittedCells,
   };
-})(window.Dienstplan || (window.Dienstplan = {}));
+})(window.Dienstplan);

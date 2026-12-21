@@ -29,20 +29,26 @@ test("CSV export and import preserve custom absence hours", () => {
 
 test("CSV import recovers legacy absence hours and uses 7.8 hours when missing", () => {
   const planner = loadPlanner();
-  const { data } = planner.parseSchedule([
-    "Typ;Mitarbeitende;Tag;Startzeit;Endzeit;Rolle/Notizen;Ereignis;Stunden (dezimal)",
-    "Urlaub;Alex;Montag;;;;;;5,25",
-    "Urlaub;Alex;Dienstag;;;;;",
-    "Urlaub;Alex;Mittwoch;;;;;8.00",
-  ].join("\n"));
+  const { data } = planner.parseSchedule(
+    [
+      "Typ;Mitarbeitende;Tag;Startzeit;Endzeit;Rolle/Notizen;Ereignis;Stunden (dezimal)",
+      "Urlaub;Alex;Montag;;;;;;5,25",
+      "Urlaub;Alex;Dienstag;;;;;",
+      "Urlaub;Alex;Mittwoch;;;;;8.00",
+    ].join("\n"),
+  );
 
   assert.equal(data.schedule.Alex.Montag[0].absenceMinutes, 315);
   assert.equal(data.schedule.Alex.Dienstag[0].absenceMinutes, 468);
   assert.equal(data.schedule.Alex.Mittwoch[0].absenceMinutes, 480);
-  assert.equal(planner.BreakRules.calculateDayTotals([{ type: "Urlaub" }]).netMinutes, 468);
+  assert.equal(
+    planner.BreakRules.calculateDayTotals([{ type: "Urlaub" }]).netMinutes,
+    468,
+  );
 });
 
-const header = "Typ;Mitarbeitende;Tag;Startzeit;Endzeit;Rolle/Notizen;Ereignis;Stunden (dezimal)";
+const header =
+  "Typ;Mitarbeitende;Tag;Startzeit;Endzeit;Rolle/Notizen;Ereignis;Stunden (dezimal)";
 
 test("round trip preserves metadata, quotes, delimiters and multiline events", () => {
   const { Csv, createStore, parseSchedule } = loadPlanner();
@@ -80,10 +86,15 @@ test("reject malformed or conflicting rows before replacing a live schedule", ()
 
 test("legacy untyped imports accept comma separation and sort shifts", () => {
   const { parseSchedule } = loadPlanner();
-  const { data } = parseSchedule([
-    "Name,Tag,Start,Ende,Notiz",
-    "Alex,Montag,14:00,15:00,spät",
-    "Alex,Montag,8:00,10:00,früh",
-  ].join("\n"));
-  assert.deepEqual(Array.from(data.schedule.Alex.Montag, e => e.startTime), ["08:00", "14:00"]);
+  const { data } = parseSchedule(
+    [
+      "Name,Tag,Start,Ende,Notiz",
+      "Alex,Montag,14:00,15:00,spät",
+      "Alex,Montag,8:00,10:00,früh",
+    ].join("\n"),
+  );
+  assert.deepEqual(
+    Array.from(data.schedule.Alex.Montag, (e) => e.startTime),
+    ["08:00", "14:00"],
+  );
 });

@@ -4,13 +4,18 @@
   function emptySchedule() {
     return {
       schedule: Object.create(null),
-      allDayEvents: Object.fromEntries(D.Config.weekDays.map(day => [day, []])),
+      allDayEvents: Object.fromEntries(
+        D.Config.weekDays.map((day) => [day, []]),
+      ),
     };
   }
 
   function compareTimes(a, b) {
-    const minutes = value => D.Time.parseTimeToMinutes(value) ?? Infinity;
-    return minutes(a.startTime) - minutes(b.startTime) || minutes(a.endTime) - minutes(b.endTime);
+    const minutes = (value) => D.Time.parseTimeToMinutes(value) ?? Infinity;
+    return (
+      minutes(a.startTime) - minutes(b.startTime) ||
+      minutes(a.endTime) - minutes(b.endTime)
+    );
   }
 
   // An import builds an independent store. Only a successful import replaces the live data.
@@ -31,7 +36,7 @@
     function saveEntry({ member, day, ...entry }, selection = null) {
       const sameCell = selection?.member === member && selection.day === day;
       if (selection && !sameCell) remove(selection);
-      const days = data.schedule[member] ??= {};
+      const days = (data.schedule[member] ??= {});
       if (D.BreakRules.isAbsenceEntry(entry)) {
         days[day] = [entry];
         return;
@@ -39,7 +44,9 @@
       const entries = days[day] ?? [];
       if (sameCell) entries[selection.index] = entry;
       else entries.push(entry);
-      days[day] = entries.filter(item => !D.BreakRules.isAbsenceEntry(item)).sort(compareTimes);
+      days[day] = entries
+        .filter((item) => !D.BreakRules.isAbsenceEntry(item))
+        .sort(compareTimes);
     }
 
     function saveEvent({ day, ...event }, selection = null) {
@@ -52,15 +59,23 @@
     }
 
     return {
-      get data() { return data; },
+      get data() {
+        return data;
+      },
       saveEntry,
       saveEvent,
       remove,
-      clear() { data = emptySchedule(); },
-      replace(next) { data = next; },
+      clear() {
+        data = emptySchedule();
+      },
+      replace(next) {
+        data = next;
+      },
       hasEntries() {
-        return Object.keys(data.schedule).length > 0 ||
-          Object.values(data.allDayEvents).some(events => events.length > 0);
+        return (
+          Object.keys(data.schedule).length > 0 ||
+          Object.values(data.allDayEvents).some((events) => events.length > 0)
+        );
       },
     };
   }

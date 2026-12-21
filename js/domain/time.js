@@ -2,23 +2,14 @@
   "use strict";
 
   function parseTimeToMinutes(value) {
-    if (typeof value !== "string" || !/^([01]?\d|2[0-3]):[0-5]\d$/.test(value)) {
+    if (
+      typeof value !== "string" ||
+      !/^([01]?\d|2[0-3]):[0-5]\d$/.test(value)
+    ) {
       return null;
     }
     const [hours, minutes] = value.split(":").map(Number);
     return hours * 60 + minutes;
-  }
-
-  function calculateDurationMinutes(startValue, endValue) {
-    const start = parseTimeToMinutes(startValue);
-    const end = parseTimeToMinutes(endValue);
-    if (start === null || end === null) {
-      return 0;
-    }
-    if (end >= start) {
-      return end - start;
-    }
-    return 24 * 60 - start + end;
   }
 
   function formatHours(minutes) {
@@ -47,10 +38,9 @@
 
   D.Time = {
     parseTimeToMinutes,
-    calculateDurationMinutes,
     formatHours,
     formatHoursDecimal,
     formatHoursDecimalInput,
     formatTimeFromMinutes,
   };
-})(window.Dienstplan || (window.Dienstplan = {}));
+})(window.Dienstplan);

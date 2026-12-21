@@ -1,7 +1,13 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { createStore } = require("./planner")();
-const shift = { member: "Alex", day: "Montag", type: "Dienst", startTime: "08:00", endTime: "12:00" };
+const shift = {
+  member: "Alex",
+  day: "Montag",
+  type: "Dienst",
+  startTime: "08:00",
+  endTime: "12:00",
+};
 const first = { member: "Alex", day: "Montag", index: 0 };
 
 test("edits re-sort shifts, move across days and delete empty rows", () => {
@@ -39,7 +45,10 @@ test("member names can coincide with object properties", () => {
 test("moving an event removes it from the previous day", () => {
   const store = createStore();
   store.saveEvent({ day: "Montag", title: "Team" });
-  store.saveEvent({ day: "Dienstag", title: "Team" }, {day: "Montag", index: 0});
+  store.saveEvent(
+    { day: "Dienstag", title: "Team" },
+    { day: "Montag", index: 0 },
+  );
   assert.equal(store.data.allDayEvents.Montag.length, 0);
   assert.equal(store.data.allDayEvents.Dienstag.length, 1);
 });

@@ -2,15 +2,33 @@
   "use strict";
 
   function formatEventTitle(value) {
-    const escaped = value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    return escaped.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\r?\n/g, "<br>");
+    const escaped = value
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    return escaped
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\r?\n/g, "<br>");
   }
 
   // Rebuild supported rich text from an inert template. Never copy attributes.
   function formatLegend(html) {
     const template = document.createElement("template");
     template.innerHTML = html;
-    const allowed = new Set(["b", "strong", "i", "em", "u", "s", "br", "p", "div", "ul", "ol", "li"]);
+    const allowed = new Set([
+      "b",
+      "strong",
+      "i",
+      "em",
+      "u",
+      "s",
+      "br",
+      "p",
+      "div",
+      "ul",
+      "ol",
+      "li",
+    ]);
     const result = document.createDocumentFragment();
     function copy(source, target) {
       for (const node of source.childNodes) {
@@ -20,7 +38,10 @@
           const element = document.createElement(node.localName);
           copy(node, element);
           target.append(element);
-        } else if (node.nodeType === Node.ELEMENT_NODE && !["style", "script"].includes(node.localName)) {
+        } else if (
+          node.nodeType === Node.ELEMENT_NODE &&
+          !["style", "script"].includes(node.localName)
+        ) {
           copy(node, target);
         }
       }

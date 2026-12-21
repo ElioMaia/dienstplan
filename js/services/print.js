@@ -1,23 +1,6 @@
 (function (D) {
   "use strict";
 
-  function getExportFilename(extension, exportFilenameInput) {
-    const rawName = exportFilenameInput
-      ? exportFilenameInput.value.trim()
-      : "";
-    const baseName = rawName || "dienstplan";
-    const safeName = baseName.replace(/[\\/:*?"<>|]+/g, "-");
-    return `${safeName}${extension}`;
-  }
-
-  function getExportBaseName(exportFilenameInput) {
-    const rawName = exportFilenameInput
-      ? exportFilenameInput.value.trim()
-      : "";
-    const baseName = rawName || "dienstplan";
-    return baseName.replace(/[\\/:*?"<>|]+/g, "-");
-  }
-
   function getPixelsPerMillimeter() {
     const probe = document.createElement("div");
     probe.style.position = "absolute";
@@ -68,15 +51,46 @@
     if (!legendBlock) {
       return;
     }
-    const hasContent = legendContent.innerText.trim().length > 0;
+    const hasContent =
+      (legendContent.innerText ?? legendContent.textContent).trim().length > 0;
     legendBlock.classList.toggle("is-empty", !hasContent);
   }
 
-  D.Export = {
-    getExportFilename,
-    getExportBaseName,
-    getPixelsPerMillimeter,
-    preparePdfExport,
-    syncLegendPrintState,
-  };
-})(window.Dienstplan || (window.Dienstplan = {}));
+  function setupPrint({ pdfBtn, legendContent, printContent, exportFilename }) {
+    legendContent.addEventListener("input", () =>
+      syncLegendPrintState(legendContent),
+    );
+    syncLegendPrintState(legendContent);
+    pdfBtn.addEventListener("click", () => {
+      syncLegendPrintState(legendContent);
+      const originalTitle = document.title;
+      document.title = D.Files.baseName(exportFilename.value);
+      const restorePdfExport = preparePdfExport(printContent);
+      let didCleanup = false;
+      const cleanupAfterPrint = () => {
+        if (didCleanup) {
+          return;
+        }
+        didCleanup = true;
+        document.title = originalTitle;
+        restorePdfExport();
+      };
+
+      window.addEventListener("afterprint", cleanupAfterPrint, {
+        once: true,
+      });
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          try {
+            window.print();
+          } finally {
+            setTimeout(cleanupAfterPrint, 1000);
+          }
+        });
+      });
+    });
+  }
+
+  D.Print = { setupPrint, syncLegendPrintState };
+})(window.Dienstplan);

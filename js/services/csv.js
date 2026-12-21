@@ -80,7 +80,12 @@
     return { delimiter, rows };
   }
 
-  function generateCsvContent({ schedule, allDayEvents, week = "", legend = "" }) {
+  function generateCsvContent({
+    schedule,
+    allDayEvents,
+    week = "",
+    legend = "",
+  }) {
     const delimiter = ";";
     const header = [
       "Typ",
@@ -102,7 +107,7 @@
       rows.push(["Meta", "", "", "", "", "Legend", legend, ""]);
     }
 
-    D.Week.weekDays.forEach((day) => {
+    D.Config.weekDays.forEach((day) => {
       const events = allDayEvents[day];
       if (!events || events.length === 0) {
         return;
@@ -122,7 +127,7 @@
     });
 
     Object.keys(schedule).forEach((member) => {
-      D.Week.weekDays.forEach((day) => {
+      D.Config.weekDays.forEach((day) => {
         const entry = schedule[member][day];
         if (!entry || entry.length === 0) {
           return;
@@ -145,9 +150,7 @@
 
     return rows
       .map((row) =>
-        row
-          .map((value) => escapeCsvValue(value, delimiter))
-          .join(delimiter),
+        row.map((value) => escapeCsvValue(value, delimiter)).join(delimiter),
       )
       .join("\n");
   }
