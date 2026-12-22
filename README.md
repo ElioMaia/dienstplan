@@ -13,7 +13,7 @@ und Schriftarten von externen Anbietern.
 - Wähle die Kalenderwoche in der Werkzeugleiste. Die Pfeile ändern die
   Datumsüberschriften des aktuellen Plans.
 - Öffne mit **+ Dienst**, **Ereignis** oder einem Klick in die Tabelle das
-  Bearbeitungsfenster. Auf breiten Bildschirmen steht es rechts neben dem Plan.
+  Bearbeitungsfenster. Auf breiten Bildschirmen steht es links neben dem Plan.
 - Auf dem Smartphone wechselst du zwischen einzelnen Wochentagen und der
   Wochenansicht. Der gewählte Tag ist für neue Einträge voreingestellt.
   CSV und Druck enthalten immer die ganze Woche.

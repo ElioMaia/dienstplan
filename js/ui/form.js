@@ -25,6 +25,7 @@
       submitBtn,
       scheduleBody,
     } = els;
+    const eventDetails = eventTitle.closest("details");
     let selection = null;
     let initialValues;
     function values() {
@@ -94,6 +95,7 @@
         .querySelector(".cell-active")
         ?.classList.remove("cell-active");
       scheduleForm.reset();
+      eventDetails.open = false;
       if (keepMember) memberName.value = name;
       absenceHours.value = D.Time.formatHoursDecimalInput(
         DEFAULT_FULL_DAY_MINUTES,
@@ -110,7 +112,6 @@
       startTime.value = entry?.startTime ?? "";
       endTime.value = entry?.endTime ?? "";
       if (allDayEvent.checked) {
-        eventTitle.closest("details").open = true;
         eventTitle.value = entry?.title ?? "";
       } else {
         memberName.value = target.member;
@@ -122,7 +123,7 @@
       }
       updateMode();
       initialValues = values();
-      if (allDayEvent.checked) eventTitle.focus();
+      if (allDayEvent.checked) weekday.focus();
       else if (startTime.disabled) entryType.focus();
       else startTime.focus();
     }
@@ -133,10 +134,9 @@
       workspace.show(isEvent ? els.newEventBtn : els.newEntryBtn);
       allDayEvent.checked = isEvent;
       weekday.value = workspace.day;
-      eventTitle.closest("details").open = isEvent;
       updateMode();
       initialValues = values();
-      (isEvent ? eventTitle : memberName).focus();
+      (isEvent ? weekday : memberName).focus();
     }
     function close() {
       if (canDiscard()) reset();
@@ -180,6 +180,9 @@
       submit();
     });
     scheduleForm.addEventListener("input", validate);
+    eventTitle.addEventListener("invalid", () => {
+      eventDetails.open = true;
+    });
     deleteBtn.addEventListener("click", () => {
       if (!selection) return;
       store.remove(selection);

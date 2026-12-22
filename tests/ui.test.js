@@ -128,6 +128,26 @@ test("names stay text, legend keeps supported formatting and removes attributes"
   assert.equal(get("weekSelect").value, "");
 });
 
+test("event details start collapsed and reveal a missing title on submit", (t) => {
+  const { get, find, set } = openPlanner(t);
+  const details = find(".form-details");
+  get("newEventBtn").click();
+  assert.equal(details.open, false);
+  set("weekday", "Montag");
+  get("submitBtn").click();
+  assert.equal(details.open, true);
+  set("eventTitle", "Teamrunde");
+  get("submitBtn").click();
+  find(".event-item").click();
+  assert.equal(details.open, false);
+  assert.equal(get("eventTitle").value, "Teamrunde");
+  details.querySelector("summary").click();
+  assert.equal(details.open, true);
+  get("closeEditorBtn").click();
+  find(".events-cell").click();
+  assert.equal(details.open, false);
+});
+
 test("events require a complete valid range or no times and support multiline text", (t) => {
   const { get, find, set } = openPlanner(t);
   find(".events-cell").click();
