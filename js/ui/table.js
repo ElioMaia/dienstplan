@@ -59,7 +59,7 @@
   }
 
   function renderEntryCell(cell, segments) {
-    segments.forEach(({ entry, netMinutes, showBreak }, index) => {
+    segments.forEach(({ entry, netMinutes, showBreak, gapAfter }, index) => {
       const line = document.createElement("div");
       line.className = "entry-line d-flex align-items-center flex-wrap";
       line.setAttribute("data-entry-index", String(index));
@@ -97,9 +97,9 @@
       }
 
       cell.appendChild(line);
-      if (showBreak) {
+      if (showBreak || gapAfter) {
         const breakNote = document.createElement("div");
-        breakNote.className = "text-muted small";
+        breakNote.className = gapAfter ? "break-divider" : "text-muted small";
         breakNote.textContent = "Pause";
         cell.appendChild(breakNote);
       }

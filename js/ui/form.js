@@ -42,12 +42,32 @@
       return !hasDraft() || confirm("Änderungen im Formular verwerfen?");
     }
 
+    function targetDays() {
+      return allDaysToggle.checked ? weekDays : [weekday.value];
+    }
+
+    function validateTimes() {
+      if (startTime.disabled) return "";
+      const error = D.Validation.timeError(startTime.value, endTime.value);
+      if (error || allDayEvent.checked) return error;
+      const member = memberName.value.trim();
+      for (const day of targetDays()) {
+        const conflict = D.Validation.overlapError(
+          store.data.schedule,
+          { member, day, startTime: startTime.value, endTime: endTime.value },
+          selection,
+        );
+        if (conflict) return conflict;
+      }
+      return "";
+    }
+
     function validate() {
-      const timeError = startTime.disabled
-        ? ""
-        : D.Validation.timeError(startTime.value, endTime.value);
+      const timeError = validateTimes();
       endTime.setCustomValidity(timeError);
       endTime.classList.toggle("is-invalid", Boolean(timeError));
+      els.timeFeedback.hidden = !timeError;
+      els.timeFeedback.textContent = timeError;
       const invalidHours =
         !absenceHours.disabled &&
         !D.Validation.parseHoursToMinutes(absenceHours.value);
@@ -150,7 +170,7 @@
       if (!scheduleForm.reportValidity()) return false;
       const times = { startTime: startTime.value, endTime: endTime.value };
       const member = memberName.value.trim();
-      const days = allDaysToggle.checked ? weekDays : [weekday.value];
+      const days = targetDays();
       const isEvent = allDayEvent.checked;
       if (isEvent) {
         store.saveEvent(
@@ -180,6 +200,12 @@
       submit();
     });
     scheduleForm.addEventListener("input", validate);
+    endTime.addEventListener("invalid", (event) => {
+      if (!endTime.validity.customError) return;
+      // The inline message already describes the conflict or invalid range.
+      event.preventDefault();
+      endTime.focus();
+    });
     eventTitle.addEventListener("invalid", () => {
       eventDetails.open = true;
     });

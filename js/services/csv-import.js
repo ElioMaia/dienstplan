@@ -93,14 +93,17 @@
         if (!absenceMinutes) invalid("Ungültige Abwesenheitsdauer.");
         store.saveEntry({ member, day, type: absence, absenceMinutes });
       } else if (type === "dienst") {
-        store.saveEntry({
+        const shift = {
           member,
           day,
           type: "Dienst",
           startTime,
           endTime,
           location,
-        });
+        };
+        const conflict = D.Validation.overlapError(store.data.schedule, shift);
+        if (conflict) invalid(conflict);
+        store.saveEntry(shift);
       } else {
         invalid("Unbekannter Eintragstyp.");
       }

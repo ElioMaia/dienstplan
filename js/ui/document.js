@@ -17,10 +17,11 @@
       saveStatus,
       saveBtn,
       csvImportBtn,
+      exportFilename,
     } = els;
     const history = D.createHistory(snapshot());
     const recovery = D.setupRecovery(els, workspace.notify);
-    let status = "Neuer Plan";
+    let savedName = null;
     let saving = false;
     let reading = false;
     let failed = false;
@@ -39,15 +40,21 @@
         legend: legendContent.innerHTML.trim(),
       });
     }
+    function nameChanged() {
+      if (savedName === null) return false;
+      const name = exportFilename.value.trim();
+      return !name || D.Files.baseName(name) !== savedName;
+    }
     function dirty() {
-      return history.dirty || editor.hasDraft();
+      return history.dirty || editor.hasDraft() || nameChanged();
     }
     function update() {
       undoBtn.disabled = !history.canUndo;
       redoBtn.disabled = !history.canRedo;
       saveBtn.disabled = csvImportBtn.disabled = saving || reading;
-      let state = status === "Neuer Plan" ? "new" : "saved";
-      let text = status;
+      exportFilename.readOnly = saving;
+      let state = savedName === null ? "new" : "saved";
+      let text = savedName === null ? "Neuer Plan" : "Gespeichert";
       if (saving) {
         state = "busy";
         text = "Speichert …";
@@ -95,9 +102,9 @@
       )
         return false;
       apply(plan);
-      els.exportFilename.value = D.Files.baseName(name);
+      savedName = D.Files.baseName(name);
+      exportFilename.value = savedName;
       history.load(snapshot());
-      status = "Gespeichert";
       failed = false;
       recovery.update();
       update();
@@ -111,6 +118,7 @@
     els.weekPrevBtn.addEventListener("click", record);
     els.weekNextBtn.addEventListener("click", record);
     legendContent.addEventListener("input", record);
+    exportFilename.addEventListener("input", update);
     els.scheduleForm.addEventListener("input", update);
     els.scheduleForm.addEventListener("change", update);
     els.scheduleForm.addEventListener("reset", () => queueMicrotask(update));
@@ -129,7 +137,7 @@
           : null,
       (plan, name) => {
         apply(plan);
-        els.exportFilename.value = name ? D.Files.baseName(name) : "";
+        exportFilename.value = name ? D.Files.baseName(name) : "";
         record();
         workspace.notify("Plan wiederhergestellt. Bitte als CSV speichern.");
       },
@@ -139,6 +147,7 @@
       record,
       load,
       csv,
+      nameChanged,
       setReading(value) {
         reading = value;
         update();
@@ -154,7 +163,7 @@
         failed = error;
         if (saved) {
           history.markSaved(saved);
-          status = "Gespeichert";
+          savedName = D.Files.baseName(exportFilename.value);
           recovery.update();
           workspace.notify("CSV gespeichert");
         }

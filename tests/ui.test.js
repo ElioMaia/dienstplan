@@ -89,6 +89,10 @@ test("reimport during an edit preserves both shifts and saves the next edit to t
   assert.equal(get("deleteBtn").disabled, true);
   assert.equal(get("scheduleBody").querySelectorAll(".entry-line").length, 2);
   assert.equal(find(".duration-text").textContent, " (5 h 45 min)");
+  assert.equal(
+    find('[data-entry-index="1"]').nextElementSibling.textContent,
+    "Pause",
+  );
   find(".entry-line").click();
   set("location", "Team A");
   const alerts = [];
@@ -167,6 +171,72 @@ test("events require a complete valid range or no times and support multiline te
   assert.equal(find(".event-item"), null);
 });
 
+test("a gap between shifts appears in the cell without reducing exported hours", async (t) => {
+  const { get, find, load, writes } = openPlanner(t);
+  await load("plan.csv", first, "Dienst;Alex;Montag;14:45;16:45;;;2.00");
+  const divider = find(".break-divider");
+  assert.equal(divider.textContent, "Pause");
+  assert.equal(divider.previousElementSibling.dataset.entryIndex, "0");
+  assert.equal(divider.nextElementSibling.dataset.entryIndex, "1");
+  assert.equal(
+    divider.nextElementSibling.querySelector(".duration-text").textContent,
+    " (2 h)",
+  );
+  get("saveBtn").click();
+  await tick();
+  assert.match(writes[0].csv, /08:00;14:00;;;6.00/);
+  assert.match(writes[0].csv, /14:45;16:45;;;2.00/);
+});
+
+test("overlap checks skip the edited shift and allow touching times", async (t) => {
+  const { get, find, set, load, writes } = openPlanner(t);
+  await load("plan.csv", first, second);
+  find(".entry-line").click();
+  set("endTime", "14:30");
+  get("saveBtn").click();
+  await tick();
+  assert.equal(writes.length, 0);
+  assert.match(get("endTime").validationMessage, /Alex.*Montag.*14:00.*14:15/);
+  set("endTime", "14:00");
+  set("startTime", "09:00");
+  get("saveBtn").click();
+  await tick();
+  assert.match(writes[0].csv, /09:00;14:00/);
+});
+
+test("conflicts on a later weekday prevent partial all-days changes", async (t) => {
+  const { get, find, set, load } = openPlanner(t);
+  await load("plan.csv", first.replace("Montag", "Freitag"));
+  get("newEntryBtn").click();
+  set("memberName", "Alex");
+  set("startTime", "10:00");
+  set("endTime", "12:00");
+  get("allDaysToggle").click();
+  get("submitBtn").click();
+  assert.match(get("timeFeedback").textContent, /Freitag/);
+  assert.equal(find('[data-day="Montag"] .entry-line'), null);
+  assert.equal(get("editorPanel").hidden, false);
+  set("memberName", "Sam");
+  get("submitBtn").click();
+  assert.equal(
+    find('[data-member="Sam"]').querySelectorAll(".entry-line").length,
+    5,
+  );
+});
+
+test("an overlapping CSV row is rejected without replacing the open file", async (t) => {
+  const { get, window, load, writes } = openPlanner(t);
+  await load("original.csv", second);
+  const alerts = [];
+  window.alert = (message) => alerts.push(message);
+  await load("other.csv", first, "Dienst;Alex;Montag;07:00;09:00;;;2.00");
+  assert.match(alerts[0], /Datensatz 2.*Alex.*Montag.*08:00.*14:00/);
+  get("saveBtn").click();
+  await tick();
+  assert.equal(writes[0].name, "original.csv");
+  assert.match(writes[0].csv, /14:00;14:15/);
+});
+
 test("an invalid selected shift blocks saving without discarding the edit", async (t) => {
   const { get, find, set, load, writes } = openPlanner(t);
   await load("plan.csv", first);
@@ -201,6 +271,50 @@ test("import and CSV download keep only the filename on Windows and macOS", asyn
   assert.equal(get("exportFilename").value, "KW 04");
   get("csvExportBtn").click();
   assert.equal(download, "KW 04.csv");
+});
+
+test("renaming prompts for Save As and switches files only after a successful write", async (t) => {
+  const { get, window, load, set, writes } = openPlanner(t);
+  await load("KW01.csv", first);
+  set("exportFilename", "KW02");
+  assert.equal(get("saveStatus").dataset.state, "dirty");
+  const suggestions = [];
+  window.showSaveFilePicker = async ({ suggestedName }) => {
+    suggestions.push(suggestedName);
+    if (suggestions.length === 1)
+      throw new window.DOMException("Cancelled", "AbortError");
+    return {
+      name: "Team KW02.csv",
+      createWritable: async () => ({
+        write: async (csv) => writes.push({ name: "Team KW02.csv", csv }),
+        close: async () => {},
+      }),
+    };
+  };
+  get("saveBtn").click();
+  await tick();
+  assert.equal(writes.length, 0);
+  assert.equal(get("saveStatus").dataset.state, "dirty");
+  set("exportFilename", "KW01.csv");
+  assert.equal(get("saveStatus").dataset.state, "saved");
+  get("saveBtn").click();
+  await tick();
+  assert.equal(writes[0].name, "KW01.csv");
+
+  set("exportFilename", "KW02");
+  get("saveBtn").click();
+  await tick();
+  assert.equal(get("exportFilename").value, "Team KW02");
+  assert.equal(get("saveStatus").dataset.state, "saved");
+  set("weekSelect", "2026-W02");
+  get("saveBtn").click();
+  await tick();
+  assert.deepEqual(suggestions, ["KW02.csv", "KW02.csv"]);
+  assert.deepEqual(
+    writes.map((w) => w.name),
+    ["KW01.csv", "Team KW02.csv", "Team KW02.csv"],
+  );
+  assert.match(writes[2].csv, /2026-W02/);
 });
 
 test("Save As suggests a CSV filename without directories", async (t) => {

@@ -12,12 +12,20 @@ test("deduct a break only after six hours", () => {
 
 test("a gap of exactly 30 minutes separates work blocks", () => {
   const first = shift("08:00", "12:00");
-  assert.equal(totals([first, shift("12:30", "16:30")]).netMinutes, 480);
-  assert.equal(totals([first, shift("12:29", "16:29")]).netMinutes, 450);
-  assert.equal(
-    totals([shift("08:00", "15:00"), shift("15:30", "22:30")]).netMinutes,
-    780,
-  );
+  const split = totals([first, shift("12:30", "16:30")]);
+  assert.equal(split.netMinutes, 480);
+  assert.equal(split.segments[0].gapAfter, 30);
+  const joined = totals([first, shift("12:29", "16:29")]);
+  assert.equal(joined.netMinutes, 450);
+  assert.equal(joined.segments[0].gapAfter, 0);
+});
+
+test("gaps are shown separately from deductions in long blocks", () => {
+  const day = totals([shift("08:00", "15:00"), shift("15:45", "22:45")]);
+  assert.equal(day.netMinutes, 780);
+  assert.equal(day.segments[0].gapAfter, 45);
+  assert.equal(day.segments[1].gapAfter, 0);
+  assert.ok(day.segments.every((segment) => segment.showBreak));
 });
 
 test("a short final shift shares the deduction and CSV matches the daily total", () => {

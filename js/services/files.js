@@ -82,7 +82,7 @@
       let saved = false;
       let failed = false;
       try {
-        if (importedHandle) {
+        if (importedHandle && !plan.nameChanged()) {
           try {
             await write(importedHandle, csv);
             saved = true;

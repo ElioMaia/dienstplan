@@ -11,6 +11,30 @@
     return "";
   }
 
+  function overlapError(
+    schedule,
+    { member, day, startTime, endTime },
+    selection,
+  ) {
+    const start = D.Time.parseTimeToMinutes(startTime);
+    const end = D.Time.parseTimeToMinutes(endTime);
+    if (start === null || end === null || start >= end) return "";
+    const sameCell = selection?.member === member && selection.day === day;
+    const conflict = schedule[member]?.[day]?.find((entry, index) => {
+      if (sameCell && index === selection.index) return false;
+      const from = D.Time.parseTimeToMinutes(entry.startTime);
+      const to = D.Time.parseTimeToMinutes(entry.endTime);
+      return (
+        from !== null &&
+        to !== null &&
+        Math.max(start, from) < Math.min(end, to)
+      );
+    });
+    return conflict
+      ? `${member} hat am ${day} bereits einen Dienst von ${conflict.startTime} bis ${conflict.endTime} Uhr.`
+      : "";
+  }
+
   function parseHoursToMinutes(value) {
     const normalized = String(value ?? "")
       .trim()
@@ -20,5 +44,5 @@
     return Number.isSafeInteger(minutes) && minutes > 0 ? minutes : null;
   }
 
-  D.Validation = { timeError, parseHoursToMinutes };
+  D.Validation = { timeError, overlapError, parseHoursToMinutes };
 })(window.Dienstplan);

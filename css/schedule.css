@@ -159,6 +159,24 @@
   background: rgba(10, 79, 110, 0.08);
 }
 
+.break-divider {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0;
+  color: var(--ocean);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.break-divider::before,
+.break-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid currentColor;
+  opacity: 0.3;
+}
+
 .entry-add-btn {
   display: flex;
   align-items: center;

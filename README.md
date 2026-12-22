@@ -24,6 +24,10 @@ und Schriftarten von externen Anbietern.
 - Klicke einen Eintrag an, um ihn zu ändern oder zu löschen. Ein erneuter
   Klick hebt die Auswahl auf. Änderungen an Tag oder Teammitglied verschieben
   den Eintrag. Über **+ Weiterer Dienst** ergänzt du einen zweiten Dienst.
+- Dienste derselben Person dürfen direkt aneinandergrenzen, sich aber nicht
+  überschneiden. Bei einer Überschneidung zeigt das Formular den betroffenen
+  Tag und Dienst an. Bei **Auf alle Tage anwenden** bleibt dann die gesamte
+  Woche unverändert.
 - **Urlaub**, **Krank** und **Feiertag** ersetzen die Dienste des jeweiligen
   Tages. Umgekehrt ersetzt ein Dienst eine Abwesenheit. Die voreingestellte
   Tagesarbeitszeit von 7,8 Stunden lässt sich pro Abwesenheit ändern.
@@ -39,9 +43,12 @@ und Schriftarten von externen Anbietern.
 
 ## Stunden und Pausen
 
-Ab 30 Minuten Abstand beginnt ein neuer Arbeitsblock. Bei mehr als sechs
-Stunden Arbeitszeit in einem Block zieht die App einmal 30 Minuten ab.
-Die Pause erscheint beim Dienst, der die Grenze überschreitet. Ist dieser
+Ab 30 Minuten Abstand beginnt ein neuer Arbeitsblock. Die Tabelle zeigt
+zwischen den Diensten **Pause** an.
+Diese Zeit liegt außerhalb der Dienste und wird nicht zusätzlich abgezogen.
+Bei mehr als sechs Stunden Arbeitszeit in einem Block zieht die App für
+diesen Block einmal 30 Minuten ab. **Pause** erscheint beim
+Dienst, der die Grenze überschreitet. Ist dieser
 Dienst kürzer als 30 Minuten, verteilt sich der restliche Abzug rückwärts
 auf vorherige Dienste desselben Blocks.
 
@@ -61,9 +68,10 @@ Der Export rundet Dezimalstunden je Eintrag auf zwei Nachkommastellen.
 ## CSV und Druck
 
 - **Exportieren → CSV herunterladen** lädt eine Kopie herunter. **Speichern**
-  (**Strg/Cmd + S**) aktualisiert bei erteilter Freigabe die geöffnete Datei.
-  Bei neuen Plänen oder fehlendem Zugriff nutzt die App den Speicherdialog
-  oder startet einen Download.
+  (**Strg/Cmd + S**) aktualisiert bei unverändertem Dateinamen und erteilter
+  Freigabe die geöffnete Datei. Bei geändertem Namen, neuen Plänen oder
+  fehlendem Zugriff öffnet die App den Speicherdialog oder startet einen
+  Download. Erst nach erfolgreichem Speichern wechselt das Speicherziel.
 - Der Status unter dem Dateinamen zeigt ungespeicherte Änderungen an.
   Ein reiner Download bestätigt keinen Schreibvorgang. In diesem Fall
   bleibt der Warnhinweis beim Schließen aktiv.
@@ -76,8 +84,9 @@ Der Export rundet Dezimalstunden je Eintrag auf zwei Nachkommastellen.
   mit Semikolon. Der Import unterstützt auch Komma, ältere Tabellen ohne
   Typ-Spalte und ältere Exporte mit einer zusätzlichen Spalte für Fehlzeiten.
 - Start- und Endzeit müssen gemeinsam gesetzt sein und am selben Tag liegen.
-  Ungültige Zeiten, unbekannte Wochentage oder widersprüchliche Abwesenheiten
-  führen zum Abbruch des Imports. Die Legende behält einfache Textformatierung,
+  Ungültige Zeiten, unbekannte Wochentage, überlappende Dienste derselben
+  Person oder widersprüchliche Abwesenheiten führen zum Abbruch des Imports.
+  Die Legende behält einfache Textformatierung,
   Absätze und Listen. HTML-Attribute werden beim Import entfernt.
 - **Exportieren → Als PDF drucken** öffnet den Druckdialog für A4 im Querformat. Die App
   skaliert den Plan und blendet Formular und Werkzeugleiste aus.

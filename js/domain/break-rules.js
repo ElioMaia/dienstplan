@@ -41,7 +41,7 @@
       } else if (start !== null && end !== null && end >= start) {
         netMinutes = end - start;
       }
-      return { entry, start, end, netMinutes, showBreak: false };
+      return { entry, start, end, netMinutes, showBreak: false, gapAfter: 0 };
     });
 
     const shifts = segments
@@ -53,7 +53,9 @@
     let block = [];
     let blockEnd = 0;
     for (const shift of shifts) {
-      if (block.length && shift.start - blockEnd >= MIN_BREAK_GAP_MINUTES) {
+      const gap = shift.start - blockEnd;
+      if (block.length && gap >= MIN_BREAK_GAP_MINUTES) {
+        block.at(-1).gapAfter = gap;
         deductBreak(block);
         block = [];
       }

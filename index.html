@@ -264,8 +264,19 @@
                   </div>
                   <div class="col-6">
                     <label class="form-label" for="endTime">Endzeit</label>
-                    <input class="form-control" id="endTime" type="time" />
+                    <input
+                      class="form-control"
+                      id="endTime"
+                      type="time"
+                      aria-describedby="timeFeedback"
+                    />
                   </div>
+                  <div
+                    class="col-12 small text-danger mt-1"
+                    id="timeFeedback"
+                    aria-live="polite"
+                    hidden
+                  ></div>
                   <div class="col-12">
                     <label class="form-label" for="absenceHours">
                       Tagesarbeitszeit (Std.)
